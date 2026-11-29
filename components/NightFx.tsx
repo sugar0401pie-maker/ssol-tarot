@@ -41,8 +41,9 @@ export function Starlight() {
 export function Ribbons({ kind }: { kind: "intro" | "celebrate" }) {
   const list =
     kind === "intro"
-      ? [{ img: 1, cls: "fx-ribbon left-[-18%] top-[3%] w-[62%] max-w-[300px]", d: 0 }, { img: 3, cls: "fx-ribbon right-[-6%] top-[10%] w-[22%] max-w-[110px]", d: 1.4 }]
-      : [{ img: 2, cls: "fx-ribbon left-[-12%] top-[2%] w-[48%] max-w-[240px]", d: 0 }, { img: 1, cls: "fx-ribbon right-[-16%] top-[6%] w-[56%] max-w-[280px] scale-x-[-1]", d: 0.8 }];
+      ? [{ img: 1, cls: "fx-ribbon left-[-22%] top-[0.5%] w-[54%] max-w-[260px]", d: 0 }, { img: 3, cls: "fx-ribbon right-[-6%] top-[10%] w-[22%] max-w-[110px]", d: 1.4 }]
+      : // 다 뽑음 화면은 위쪽에 제목·카드 자리 이름이 있어 리본을 버튼 아래 빈 곳으로(owner 2026-11-29 "글자를 가림")
+        [{ img: 2, cls: "fx-ribbon left-[-14%] top-[62%] w-[46%] max-w-[230px]", d: 0 }, { img: 1, cls: "fx-ribbon right-[-18%] top-[70%] w-[56%] max-w-[280px] scale-x-[-1]", d: 0.8 }];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {list.map((r, i) => (

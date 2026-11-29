@@ -52,9 +52,15 @@ body {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("/images/tarot/fx/night-sky.webp") center bottom / cover no-repeat;
+  /* 아래쪽 하늘·구름이 밝아 밝은 글자가 묻혀서(owner 2026-11-29 "글자가 안 보여") 남색을 아래로 갈수록 덮는다 — 구름 모양은 보이게 */
+  background:
+    linear-gradient(180deg, rgba(1, 30, 56, 0) 0%, rgba(1, 30, 56, 0.25) 45%, rgba(1, 30, 56, 0.62) 100%),
+    url("/images/tarot/fx/night-sky.webp") center bottom / cover no-repeat;
   pointer-events: none;
 }
+/* 밝은 글자에 아주 옅은 그림자(밝은 배경 위에서도 읽히게). 크림 버튼·입력 칸 안 글자는 그림자 없음 */
+.night-bg { text-shadow: 0 1px 3px rgba(0, 20, 40, 0.55); }
+.night-bg .btn-night, .night-bg .input-night, .night-bg textarea, .night-bg input, .night-bg button.bg-moon { text-shadow: none; }
 .dawn-bg {
   background: var(--card-cream);
   color: var(--ink);
