@@ -27,7 +27,7 @@
 .site-foot p { margin: 0; }
 .site-foot a { color: rgba(252, 239, 212, 0.72); text-underline-offset: 2px; }
 .site-foot .ln { margin-bottom: 4px; }
-.page-foot { padding: 20px 24px calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(252, 239, 212, 0.12); }
+.page-foot { padding: 20px 24px calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(252, 239, 212, 0.12); background: rgba(0, 30, 56, 0.78); /* 밤하늘 배경의 밝은 구름 위에서도 글자가 읽히게(2026-11-29) */ }
 .page-foot .site-foot { margin: 0; color: rgba(252, 239, 212, 0.72); }
 /* 영문판 구글 버튼(2026-11-05) — 구글 브랜드 가이드의 흰 바탕 버튼 */
 .auth .btn.google { background: #fff; border-color: #dadce0; color: #1f1f1f; }

@@ -35,6 +35,7 @@ const EN_RESULT_LINKS: [string, string][] = [
 import { SceneArt } from "./SceneArt";
 import { RESULT_PAGE_SCENE, withExtraPool, type SceneArtMap } from "@/lib/client/sceneArt";
 import { Stars } from "./Cards";
+import { Confetti } from "./NightFx";
 import { WaitNotice } from "./WaitNotice";
 
 // 결과 넘겨 보기 10쪽(v4.2 — 예전 11쪽에서 옛 8쪽이 빠짐). 화면 모양은 owner 시안 docs/design/result-swipe-preview-v4.html과 똑같이 맞춘다
@@ -732,7 +733,11 @@ function CardPage({ p, ctx }: { p: ResultPage; ctx: Ctx }) {
       <button type="button" className="card xl" onClick={() => ctx.openZoom({ src, alt, reversed: c.reversed })} aria-label={`${alt} ${U.zoom}`}>
         {p.page === 4 && ctx.opened ? (
           // 결제 직후: 뒷면으로 먼저 그린 뒤 그 자리에서 앞면으로 뒤집는다(owner 2026-11-02)
-          <FlipReveal back="/images/tarot/card-back.webp" front={src} alt={alt} reversed={c.reversed} />
+          <>
+            <FlipReveal back="/images/tarot/card-back.webp" front={src} alt={alt} reversed={c.reversed} />
+            {/* 결제 뒤 뒤집히는 순간 색종이 한 번(owner 2026-11-29) */}
+            <Confetti once fixed />
+          </>
         ) : (
           <>
             {/* 2~4쪽은 처음엔 옆으로 밀려 있는 쪽이라 늦게 불러온다(넘겨 갈 때 받음) */}

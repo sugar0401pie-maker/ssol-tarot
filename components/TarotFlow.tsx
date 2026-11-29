@@ -9,6 +9,7 @@ import { initialState, next, type FlowAction, type FlowStateBase } from "@/lib/t
 import { api, saveKey, ApiError, type PickResponse } from "@/lib/client/api";
 import { fill } from "@/lib/client/text";
 import { CardBack, CardFace, CardCaption, FrameCorners, Stars } from "./Cards";
+import { NightFx } from "./NightFx";
 import { SceneArt } from "./SceneArt";
 import { MysticOrbit, RotatingLine } from "./Mystic";
 import PageFoot from "./PageFoot";
@@ -330,7 +331,9 @@ export default function TarotFlow({ copy, pickCount, friends, sceneArt: sceneArt
   return (
     <LocaleCtx.Provider value={locale}>
     <main className="night-bg relative flex min-h-dvh flex-col overflow-x-hidden">
-      <Stars />
+      <Stars noSparkle />
+      {/* 화면마다 다른 효과(owner 2026-11-29): 반짝이 별·별빛·리본·색종이 — components/NightFx.tsx */}
+      <NightFx key={`fx-${screen}`} screen={screen} />
       {/* 장면 맨 위 그림(그림 파일이 있는 장면만). 장면이 바뀔 때마다 다시 고름 */}
       {!FRAMED_SCENES.has(screen) && !NO_ART_SCENES.has(screen) && (
         <SceneArt

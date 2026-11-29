@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "./NightFx";
 import { useState } from "react";
 import { cardImg } from "@/lib/client/cardImage";
 
@@ -97,8 +98,11 @@ const STARS: [number, number, number][] = (() => {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   return Array.from({ length: 64 }, () => [Math.round(rnd() * 980) / 10, Math.round(rnd() * 980) / 10, rnd() < 0.18 ? 3 : 2]);
 })();
-export function Stars() {
+// owner 2026-11-29: 밤 화면에는 반짝이 별 그림도 계속(NightFx Sparkles). 테스트 화면(TarotFlow)은 화면마다 다른 효과를 따로 붙여 noSparkle.
+export function Stars({ noSparkle = false }: { noSparkle?: boolean } = {}) {
   return (
+    <>
+    {!noSparkle && <Sparkles />}
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {STARS.map(([x, y, size], i) => (
         <span
@@ -108,6 +112,7 @@ export function Stars() {
         />
       ))}
     </div>
+    </>
   );
 }
 
