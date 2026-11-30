@@ -7,7 +7,9 @@
   border: 1.5px solid var(--gold); background: var(--gold); color: var(--navy); font-weight: 700; font-size: 1rem; transition: transform 0.15s, filter 0.15s; }
 .auth .btn:hover { filter: brightness(1.06); }
 .auth .btn:active { transform: scale(0.98); }
-.auth .btn.block { display: flex; width: 100%; }
+.auth .btn.block { display: flex; width: 100%; padding-left: 16px; padding-right: 16px; }
+/* 좁은 휴대폰(360px)에서 카카오 버튼 글자가 두 줄로 꺾여서(2026-11-30) — 한 줄 유지, 너무 좁으면 글자만 조금 작게 */
+.auth .btn.kakao, .auth .btn.naver { white-space: nowrap; font-size: clamp(0.8rem, 3.9vw, 1rem); }
 .auth .btn.ghost { background: transparent; color: var(--moon); border-color: var(--moon); }
 .auth .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 .auth .btn.kakao { background: #fee500; border-color: #fee500; color: #191919; }
