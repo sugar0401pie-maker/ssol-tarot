@@ -222,7 +222,7 @@ export default function AdminDashboard() {
         )}
       </div>
       {/* 하단 '내 결과 · 로그아웃'·사업자 정보(다른 화면과 같은 PageFoot — 밤 배경용 글자색이라 어두운 띠 위에) */}
-      <div className="night-bg -mx-4 mt-10 px-4 pb-8 pt-2">
+      <div className="night-bg night-band -mx-4 mt-10 px-4 pb-8 pt-2">
         <PageFoot />
       </div>
     </main>

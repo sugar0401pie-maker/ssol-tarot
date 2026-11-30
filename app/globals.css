@@ -58,6 +58,8 @@ body {
     url("/images/tarot/fx/night-sky.webp") center bottom / cover no-repeat;
   pointer-events: none;
 }
+/* 화면 일부만 밤색인 띠(관리자 화면 하단 등)는 그림 없이 색만 — 그림은 화면 전체에 고정돼 띠 밖 내용까지 덮는다(2026-11-30 관리자 화면이 가려짐) */
+.night-bg.night-band::before { display: none; }
 /* 밝은 글자에 아주 옅은 그림자(밝은 배경 위에서도 읽히게). 크림 버튼·입력 칸 안 글자는 그림자 없음 */
 .night-bg { text-shadow: 0 1px 3px rgba(0, 20, 40, 0.55); }
 .night-bg .btn-night, .night-bg .input-night, .night-bg textarea, .night-bg input, .night-bg button.bg-moon { text-shadow: none; }
