@@ -617,7 +617,7 @@ function WorryScreen({
   const examples = useB ? ab!.B!.examples! : copy.worry.placeholder_examples;
   const abHint = useB ? ab?.B?.hint ?? null : null;
   useEffect(() => {
-    const t = setInterval(() => setPh((i) => (i + 1) % examples.length), 3000);
+    const t = setInterval(() => setPh((i) => (i + 1) % examples.length), 2000); // owner 2026-11-30: 예시 2초마다
     return () => clearInterval(t);
   }, [examples.length]);
   return (
