@@ -3,7 +3,7 @@ import { Noto_Sans_KR, Gowun_Batang } from "next/font/google";
 import "../globals.css";
 import "../auth.css";
 import Analytics from "@/components/Analytics";
-import MetaPixel from "@/components/MetaPixel";
+import MetaPixel, { MetaPixelHead } from "@/components/MetaPixel";
 import XPixel from "@/components/XPixel";
 import UtmCapture from "@/components/UtmCapture";
 import { OG_IMAGES } from "@/lib/seo/ogImage";
@@ -39,6 +39,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${notoSansKr.variable} ${gowunBatang.variable} h-full antialiased`}>
+      <head>
+        <MetaPixelHead />
+      </head>
       <body className="min-h-full">
         {children}
         <Analytics ads />
