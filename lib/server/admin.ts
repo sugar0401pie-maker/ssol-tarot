@@ -7,6 +7,7 @@ import { isAdminEmail } from "@/lib/admin/access";
 import { checkAdminPassword } from "@/lib/admin/password";
 import { addDays, kstDayBounds } from "@/lib/admin/kstDay";
 import { buildFunnel, recentDays, type DailyCount } from "@/lib/admin/funnel";
+import { buildEngage } from "@/lib/admin/engage";
 import { ANALYSIS_HEADER, ANALYSIS_WIDTHS, analysisRow, EXPORT_HEADER, EXPORT_WIDTHS, UTM_HEADER, UTM_WIDTHS, exportRow, utmSummaryRows, type ExportOrder, type ExportSession, type ExportUser, type UtmCountRow } from "@/lib/admin/exportRows";
 import { buildXlsx } from "@/lib/admin/xlsx";
 import subDb from "@/data/worry_subtopics.json";
@@ -37,7 +38,7 @@ export async function adminSummary(day: string) {
   const rows = (data ?? []).map((r) => ({ day: String(r.day).slice(0, 10), metric: String(r.metric), value: Number(r.value) })) as DailyCount[];
   const days = Array.from({ length: 7 }, (_, i) => addDays(day, i - 6));
   const firstVisitDay = rows.filter((r) => r.metric === "visit").map((r) => r.day).sort()[0] ?? null;
-  return { day, funnel: buildFunnel(rows, day), recent: recentDays(rows, day, days), firstVisitDay };
+  return { day, funnel: buildFunnel(rows, day), recent: recentDays(rows, day, days), firstVisitDay, engage: buildEngage(rows, day, days) };
 }
 
 const PAGE = 1000;

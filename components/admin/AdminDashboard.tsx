@@ -7,9 +7,10 @@ import { useCallback, useEffect, useState } from "react";
 import { getAccessToken, getRealSession } from "@/lib/supabase/browser";
 import { kstToday } from "@/lib/admin/kstDay";
 import type { FunnelRow } from "@/lib/admin/funnel";
+import type { EngageRow } from "@/lib/admin/engage";
 import PageFoot from "../PageFoot";
 
-type Summary = { day: string; funnel: FunnelRow[]; recent: { day: string; values: Record<string, number> }[]; firstVisitDay: string | null };
+type Summary = { day: string; funnel: FunnelRow[]; recent: { day: string; values: Record<string, number> }[]; firstVisitDay: string | null; engage?: EngageRow[] };
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");
 const pct = (r: number | null) => (r === null ? "–" : `${r.toFixed(1)}%`);
@@ -189,6 +190,39 @@ export default function AdminDashboard() {
                       <td className="py-2 text-right">{fmt(r.values.paid)}</td>
                       <td className="py-2 text-right text-slate-600">{r.values.result ? pct(Math.round((r.values.paid / r.values.result) * 1000) / 10) : "–"}</td>
                       <td className="py-2 text-right">{fmt(r.values.safety)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {data?.engage && (
+          <section className="rounded-lg bg-white p-4 shadow-sm">
+            <h2 className="mb-1 font-semibold">참여·공유</h2>
+            <p className="mb-3 text-xs leading-relaxed text-slate-500">
+              결과 쪽 도달(결과마다·쪽마다 한 번), 공유 버튼·공유 경로, 공유 링크로 들어온 방문, 9쪽 챌린지·10쪽 쏘웰라·풍등 누름. 2026-12-03 배포일부터 쌓여요. 비율은 누적 기준 — 쪽 도달은 1쪽 대비, 결제 후 쪽은 결제 후 4쪽 대비.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b text-left text-slate-500">
+                    <th className="py-2">항목</th>
+                    <th className="py-2 text-right">{data.day}</th>
+                    <th className="py-2 text-right">최근 7일</th>
+                    <th className="py-2 text-right">누적</th>
+                    <th className="py-2 text-right">비율</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.engage.map((r) => (
+                    <tr key={r.metric} className="border-b last:border-0 tabular-nums">
+                      <td className="py-2">{r.label}</td>
+                      <td className="py-2 text-right">{fmt(r.day)}</td>
+                      <td className="py-2 text-right">{fmt(r.week)}</td>
+                      <td className="py-2 text-right">{fmt(r.total)}</td>
+                      <td className="py-2 text-right text-slate-600">{r.ofPage1 === null ? "–" : pct(r.ofPage1)}</td>
                     </tr>
                   ))}
                 </tbody>

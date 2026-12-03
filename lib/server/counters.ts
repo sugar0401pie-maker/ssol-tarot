@@ -5,8 +5,10 @@ import { createAdminClient } from "./supabaseAdmin";
 // 집계는 부가 기능이라 실패해도(표 없음·오류) 테스트 흐름을 막지 않고 경고만 남긴다.
 // embed_ok/embed_fallback: 비슷한 고민 찾기에서 의미 검색(임베딩)을 쓴 횟수 / 쓰려다 글자 검색으로 대신한 횟수(2026-11-09).
 export type CountMetric = "started" | "result" | "safety" | "paid" | "visit" | "embed_ok" | "embed_fallback";
+// 결과 화면 참여 기록(2026-12-03)은 lib/tarot-glue/track.ts 허용 목록에서 만든 이름만 넘긴다(page_N·share_*·*_click·share_visit).
+export type EngageMetric = `page_${number}` | `paid_page_${number}` | `share_${string}` | `${string}_click` | "share_visit";
 
-export async function countEvent(metric: CountMetric): Promise<void> {
+export async function countEvent(metric: CountMetric | EngageMetric): Promise<void> {
   try {
     const { error } = await createAdminClient().rpc("tarot_count_inc", { p_metric: metric });
     if (error) console.warn("누적 집계 실패:", metric, error.message);

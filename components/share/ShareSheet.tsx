@@ -7,6 +7,7 @@
 // 인스타그램·유튜브는 웹에서 바로 올리는 주소가 없어 공유 이미지를 기기 공유창으로 넘기거나 저장 후 앱에서 올리도록 안내.
 import { useEffect, useRef, useState } from "react";
 import { preloadKakao, shareKakaoCard } from "@/lib/client/kakaoShare";
+import { track } from "@/lib/client/track";
 import { currentSharePromo, shareCard, shareImageTexts, shareMessage, shareUrl, type ShareChannel, type ShareCopy } from "@/lib/client/shareCard";
 import { BRAND_PATHS } from "./brandIcons";
 import KakaoTalkLogo from "./KakaoTalkLogo";
@@ -124,6 +125,8 @@ export function ShareSheet({
 
   async function share(key: Key) {
     setNote(null);
+    // 공유 경로 기록(owner 2026-12-03). 카카오는 아래에서 실제로 열린 길(카카오/휴대폰 공유창)로 센다
+    if (key !== "kakao") track({ event: "share", channel: key });
     const url = shareUrl(CHANNEL[key]);
     const enc = encodeURIComponent;
     switch (key) {
@@ -131,7 +134,8 @@ export function ShareSheet({
         // 링크만이 아니라 공유 글(카드 이름 + 할인 안내)과 함께 복사(owner 2026-12-03)
         return copyLink(`${message}\n${url}`);
       case "kakao":
-        if (await shareKakaoCard(card)) return;
+        if (await shareKakaoCard(card)) return track({ event: "share", channel: "kakao" });
+        track({ event: "share", channel: "device" });
         if (await shareFile(url)) return;
         if (navigator.share) {
           try {

@@ -20,6 +20,7 @@ import { fillHelplinesDeep } from "@/lib/safety/helplinesEn";
 import { ShareSheet } from "./share/ShareSheet";
 import { preloadKakao, shareKakaoCard } from "@/lib/client/kakaoShare";
 import { currentSharePromo, shareCard } from "@/lib/client/shareCard";
+import { track } from "@/lib/client/track";
 import KakaoTalkLogo from "./share/KakaoTalkLogo";
 import AuthFooterLink from "./auth/AuthFooterLink";
 import { EN_IMPRINT_URL, enLegalUrl } from "@/lib/legal/en";
@@ -184,7 +185,11 @@ function Swipe({ id, r, copy, opts, initialPage, locale }: { id: string; r: Read
     if (canShare) preloadKakao();
   }, [canShare]);
   const shareNow = useCallback(async () => {
-    if (shared && (await shareKakaoCard(shareCard(copy.share_card, shared, Boolean(r.decision), undefined, shareFirst, currentSharePromo())))) return;
+    track({ event: "share_click" });
+    if (shared && (await shareKakaoCard(shareCard(copy.share_card, shared, Boolean(r.decision), undefined, shareFirst, currentSharePromo())))) {
+      track({ event: "share", channel: "kakao" });
+      return;
+    }
     setSharing(true);
   }, [shared, shareFirst, r.decision, copy.share_card]);
   // 결과 쪽 맨 위 장면 그림 목록(빌드 때 만든 정적 목록). 못 받으면 그림 없이 그대로.
@@ -221,6 +226,12 @@ function Swipe({ id, r, copy, opts, initialPage, locale }: { id: string; r: Read
       window.removeEventListener("resize", onResize);
     };
   }, [go, idx]);
+
+  // 쪽 도달 기록(owner 2026-12-03): 결과마다·쪽마다 이 탭에서 한 번만 숫자 1(결제한 결과는 '결제 후 N쪽'도). 결과 번호는 보내지 않는다.
+  useEffect(() => {
+    const page = r.pages[idx]?.page;
+    if (page) track({ event: "page", page, paid: r.paid }, `${id}:${r.paid ? "p" : "u"}:${page}`);
+  }, [idx, id, r.paid, r.pages]);
 
   // 쪽마다 자기 주소(owner 2026-10-21 "모든 페이지 개별 링크"): /result/{id}/{쪽}. 주소로 들어오면 그 쪽부터 보여 주고,
   // 넘길 때마다 주소만 바꾼다(replaceState — 뒤로 가기가 쪽마다 쌓이지 않게. Next가 주소 변경을 라우터와 맞춰 준다).
@@ -528,6 +539,7 @@ function ChallengeView({ c, p, ctx }: { c: ResultChallenge; p: ResultPage; ctx: 
         href={sowellaUrl(ctx.id, ctx.locale, "challenge")}
         onClick={(e) => {
           e.preventDefault();
+          track({ event: "challenge_click" });
           ctx.chat(p.page, "challenge");
         }}
       >
@@ -563,7 +575,8 @@ function SowellaView({ p, ctx }: { p: ResultPage; ctx: Ctx }) {
             href={sowellaUrl(ctx.id, ctx.locale, "lantern")}
             onClick={(e) => {
               e.preventDefault();
-              ctx.chat(p.page, "lantern");
+              track({ event: "lantern_click" });
+          ctx.chat(p.page, "lantern");
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -936,7 +949,8 @@ function Blocks({ blocks, ctx }: { blocks: Block[]; ctx: Ctx }) {
                 href={sowellaUrl(ctx.id)}
                 onClick={(e) => {
                   e.preventDefault();
-                  ctx.chat(ctx.r.pages.length); // 쏘웰라 쪽은 마지막 쪽
+                  track({ event: "sowella_click" });
+          ctx.chat(ctx.r.pages.length); // 쏘웰라 쪽은 마지막 쪽
                 }}
               >
                 {b.text}
