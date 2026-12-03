@@ -57,7 +57,8 @@ async function readAll<T>(build: (from: number, to: number) => PromiseLike<{ dat
 export async function adminExport(day: string, range: "day" | "until" | "paid", admin: { id: string }, opts: { analysis?: boolean } = {}) {
   const { start, end } = kstDayBounds(day);
   // 분석 칸(고민 유형·카드 모양·영역 문장)을 다시 계산하려고 카드·폭력 신호·두 번째 의견도 읽는다
-  const baseCols = "id, created_at, user_id, nickname, experience, worry_text, worry_skipped, classification, frame, safety_level, result_status, paid_at, report_status, locale, picks, violence, fear";
+  // links = C 결과(1·2쪽 AI 한 줄 free_lines 포함) — 빠져 있어서 엑셀의 "AI 한 줄" 칸이 늘 비어 보였다(2026-12-03 고침)
+  const baseCols = "id, created_at, user_id, nickname, experience, worry_text, worry_skipped, classification, frame, safety_level, result_status, paid_at, report_status, locale, picks, violence, fear, links";
   const read = (cols: string) => readAll<ExportSession>((from, to) => {
     let q = db().from("tarot_sessions").select(cols).lt("created_at", end);
     if (range === "day") q = q.gte("created_at", start);
