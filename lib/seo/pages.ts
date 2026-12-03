@@ -5,7 +5,7 @@
 //    실천을 싣지 않고 '이 카드가 건네는 질문'을 싣는다 — 없는 내용을 약속하지 않게).
 //  - 3장 타로의 자리 이름 '지금의 나, 붙잡고 있는 것, 다음 한 걸음' → 지금 결과 화면의 '지나온 길, 지금의 흐름, 앞으로의 열쇠'.
 // '출시 3주 만에 30만 명'은 owner가 정한 표시 문구(lib/seo/home.ts와 같은 근거).
-import { currentReportPrice, won } from "../billing/pricing.ts";
+import { currentReportPrice, REPORT_LIST_PRICE, won } from "../billing/pricing.ts";
 
 export type PageMeta = { title: string; description: string; ogTitle: string; ogDescription: string };
 
@@ -13,8 +13,8 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/": {
     "title": "쏠 타로 하우스 | 심리상담 전문 타로마스터가 풀어주는 소름돋는 타로",
     "description": "출시 3주 만에 30만 명이 뽑은 타로. 무의식중의 속마음까지 간파하는 정확한 타로, 지금 바로 카드 2장까지 무료로 뽑아보세요. 단돈 990원에 심리학자의 타로 결과 해설과 제안까지 읽어볼 수 있어요.",
-    "ogTitle": "쏠 타로 하우스 | 심리상담 전문 타로마스터가 풀어주는 소름돋는 타로",
-    "ogDescription": "출시 3주 만에 30만 명이 뽑은 타로. 무의식중의 속마음까지 간파하는 정확한 타로, 지금 바로 카드 2장까지 무료로 뽑아보세요. 단돈 990원에 심리학자의 타로 결과 해설과 제안까지 읽어볼 수 있어요."
+    "ogTitle": "{off}% 할인가 {price}에 보는 타로 | 쏠 타로 하우스",
+    "ogDescription": "이 링크로 들어오면 {off}% 할인가 {price}에 타로를 볼 수 있어요. 카드 2장까지는 무료, 심리학자의 타로 결과 해설과 제안까지 {price}. 출시 3주 만에 30만 명이 뽑은 타로."
   },
   "/about": {
     "title": "쏠 타로 하우스 소개 | 전문 심리상담사가 만든 웰니스 타로",
@@ -185,7 +185,9 @@ export function pageMeta(path: string, now: Date = new Date()): PageMeta | null 
   const m = PAGE_META[path];
   if (!m) return null;
   const price = won(currentReportPrice(now));
-  const fill = (s: string) => s.replaceAll("{price}", price);
+  // {off} = 정가 대비 할인율(owner 2026-12-03 링크 미리보기 "48% 할인가 990원"). 할인이 끝나 0%가 되면 그 앞뒤 표현을 뺀다.
+  const off = Math.round((1 - currentReportPrice(now) / REPORT_LIST_PRICE) * 100);
+  const fill = (s: string) => (off > 0 ? s.replaceAll("{off}", String(off)) : s.replace(/\{off\}% 할인가 /g, "")).replaceAll("{price}", price);
   return { title: fill(m.title), description: fill(m.description), ogTitle: fill(m.ogTitle), ogDescription: fill(m.ogDescription) };
 }
 

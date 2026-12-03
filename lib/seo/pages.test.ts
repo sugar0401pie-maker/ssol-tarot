@@ -25,3 +25,13 @@ test("검색 문구: 가격은 지금 가격으로(990원, 끝나는 날 없음 
   assert.ok(pageMeta("/cards/wheel-of-fortune")!.title.includes("운명의 수레바퀴"));
   assert.equal(pageMeta("/nope"), null);
 });
+
+test("첫 화면 링크 미리보기 = 48% 할인가 990원(owner 2026-12-03), 정가면 할인 표현 없음", () => {
+  const m = pageMeta("/", new Date("2026-12-03T12:00:00+09:00"))!;
+  assert.equal(m.ogTitle, "48% 할인가 990원에 보는 타로 | 쏠 타로 하우스");
+  assert.match(m.ogDescription, /^이 링크로 들어오면 48% 할인가 990원에 타로를 볼 수 있어요\./);
+  assert.ok(!/\{|\}/.test(m.ogTitle + m.ogDescription));
+  const old = pageMeta("/", new Date("2026-10-01T12:00:00+09:00"))!;
+  assert.equal(old.ogTitle, "1,900원에 보는 타로 | 쏠 타로 하우스");
+  assert.ok(!old.ogDescription.includes("할인"));
+});
