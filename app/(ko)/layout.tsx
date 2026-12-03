@@ -44,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         {children}
-        <Analytics ads />
+        {/* 구글 광고 태그(AW-18592628933)는 쏠 사주 하우스만 측정하도록 타로에서 뺐다(owner 2026-12-03). GA4는 그대로. */}
+        <Analytics />
         <MetaPixel />
         <XPixel />
         <UtmCapture />
