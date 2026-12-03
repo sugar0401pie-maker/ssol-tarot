@@ -7,7 +7,7 @@
 // 인스타그램·유튜브는 웹에서 바로 올리는 주소가 없어 공유 이미지를 기기 공유창으로 넘기거나 저장 후 앱에서 올리도록 안내.
 import { useEffect, useRef, useState } from "react";
 import { preloadKakao, shareKakaoCard } from "@/lib/client/kakaoShare";
-import { shareCard, shareImageTexts, shareMessage, shareUrl, type ShareChannel, type ShareCopy } from "@/lib/client/shareCard";
+import { currentSharePromo, shareCard, shareImageTexts, shareMessage, shareUrl, type ShareChannel, type ShareCopy } from "@/lib/client/shareCard";
 import { BRAND_PATHS } from "./brandIcons";
 import KakaoTalkLogo from "./KakaoTalkLogo";
 import { composeShareImage } from "./shareImage";
@@ -88,8 +88,9 @@ export function ShareSheet({
   );
 
   if (!open) return null;
-  const card = shareCard(copy, third, decision, undefined, first);
-  const message = shareMessage(copy, third, decision, first);
+  const promo = currentSharePromo();
+  const card = shareCard(copy, third, decision, undefined, first, promo);
+  const message = shareMessage(copy, third, decision, first, promo);
   const file = png ? new File([png], "ssol-tarot.png", { type: "image/png" }) : null;
   const canShareFile = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
 
@@ -127,7 +128,8 @@ export function ShareSheet({
     const enc = encodeURIComponent;
     switch (key) {
       case "link":
-        return copyLink(url);
+        // 링크만이 아니라 공유 글(카드 이름 + 할인 안내)과 함께 복사(owner 2026-12-03)
+        return copyLink(`${message}\n${url}`);
       case "kakao":
         if (await shareKakaoCard(card)) return;
         if (await shareFile(url)) return;

@@ -2216,6 +2216,8 @@
    "kakao_title_first": "내 지나온 길은 ‘{card}’",
    "kakao_desc_decision": "세 장이 고른 쪽은 무엇일까요?\n고민을 떠올리며 나도 세 장을 뽑아 보세요.",
    "kakao_desc": "고민을 비추는 웰니스 타로,\n나도 세 장을 뽑아 보세요.",
+   "kakao_desc_promo": "공유받은 링크로 들어오면\n{off}% 할인가 {price}에 타로를 볼 수 있어요.",
+   "kakao_promo_rule": "owner 2026-12-03(법률 검토 받음): 할인 기간(lib/billing/pricing.ts isPromoActive)에는 카카오 카드·공유 글 설명을 이 문구로. {price}·{list}·{off}는 코드가 지금 가격으로 채움.",
    "sheet_title": "결과 공유하기",
    "sheet_note": "카드 그림과 카드 이름만 공유돼요. 고민 내용은 공유되지 않아요.",
    "rule": "공유 카드에는 카드 그림·카드명·위치 이름만 넣는다. 고민 원문, 감정, 해석 문장은 넣지 않는다."

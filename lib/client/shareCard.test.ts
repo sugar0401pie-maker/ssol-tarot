@@ -44,3 +44,16 @@ test("결제 전에는 첫 번째 카드(지나온 길)로 공유 카드 제목�
   assert.equal(shareCard(c, card, false, "https://x").title, "내 앞으로의 열쇠는 ‘바위 위의 쉼’");
   assert.match(shareMessage(c, card, false, true), /^내 지나온 길은/);
 });
+
+test("할인 기간 공유 설명 = '공유받은 링크로 들어오면 48% 할인가 990원…'(owner 2026-12-03), 할인 없으면 예전 설명", async () => {
+  const { shareDesc, currentSharePromo } = await import("./shareCard.ts");
+  const card = { name: "x", image: "/images/tarot/card-04-rest.webp", reversed: false };
+  const promo = { price: 990, list: 1900 };
+  const c = shareCard(C, card, true, "https://x", false, promo);
+  assert.equal(c.description, "공유받은 링크로 들어오면\n48% 할인가 990원에 타로를 볼 수 있어요.");
+  assert.match(shareMessage(C, card, false, false, promo), /48% 할인가 990원에 타로를 볼 수 있어요\.$/);
+  assert.equal(shareDesc(C, false, null), C.kakao_desc);
+  assert.equal(shareDesc(C, false, { price: 1900, list: 1900 }), C.kakao_desc);
+  assert.deepEqual(currentSharePromo(new Date("2026-12-03T12:00:00+09:00")), promo);
+  assert.equal(currentSharePromo(new Date("2026-10-01T12:00:00+09:00")), null);
+});

@@ -19,7 +19,7 @@ import { SafetyScreen, useHelplines } from "./SafetyScreen";
 import { fillHelplinesDeep } from "@/lib/safety/helplinesEn";
 import { ShareSheet } from "./share/ShareSheet";
 import { preloadKakao, shareKakaoCard } from "@/lib/client/kakaoShare";
-import { shareCard } from "@/lib/client/shareCard";
+import { currentSharePromo, shareCard } from "@/lib/client/shareCard";
 import KakaoTalkLogo from "./share/KakaoTalkLogo";
 import AuthFooterLink from "./auth/AuthFooterLink";
 import { EN_IMPRINT_URL, enLegalUrl } from "@/lib/legal/en";
@@ -184,7 +184,7 @@ function Swipe({ id, r, copy, opts, initialPage, locale }: { id: string; r: Read
     if (canShare) preloadKakao();
   }, [canShare]);
   const shareNow = useCallback(async () => {
-    if (shared && (await shareKakaoCard(shareCard(copy.share_card, shared, Boolean(r.decision), undefined, shareFirst)))) return;
+    if (shared && (await shareKakaoCard(shareCard(copy.share_card, shared, Boolean(r.decision), undefined, shareFirst, currentSharePromo())))) return;
     setSharing(true);
   }, [shared, shareFirst, r.decision, copy.share_card]);
   // 결과 쪽 맨 위 장면 그림 목록(빌드 때 만든 정적 목록). 못 받으면 그림 없이 그대로.
