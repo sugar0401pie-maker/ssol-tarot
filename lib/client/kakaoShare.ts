@@ -53,14 +53,14 @@ export function preloadKakao(): void {
 }
 
 /** 카드 보내기. 됐으면 true. */
-export async function shareKakaoCard(c: { title: string; description: string; imageUrl: string; url: string; button: string }): Promise<boolean> {
+export async function shareKakaoCard(c: { title: string; description: string; imageUrl: string; imageWidth?: number; imageHeight?: number; url: string; button: string }): Promise<boolean> {
   const k = await loadKakao();
   if (!k) return false;
   try {
     const link = { mobileWebUrl: c.url, webUrl: c.url };
     k.Share.sendDefault({
       objectType: "feed",
-      content: { title: c.title, description: c.description, imageUrl: c.imageUrl, imageWidth: 800, imageHeight: 800, link },
+      content: { title: c.title, description: c.description, imageUrl: c.imageUrl, imageWidth: c.imageWidth ?? 800, imageHeight: c.imageHeight ?? 800, link },
       buttons: [{ title: c.button, link }],
     });
     return true;

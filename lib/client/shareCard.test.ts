@@ -13,6 +13,11 @@ test("공유 카드 = 세 번째 카드 이름·그림 + 사이트 첫 화면 �
   assert.equal(c.url, "https://t.example/?utm_source=kakao&utm_medium=share");
   assert.equal(c.description, C.kakao_desc_decision);
   assert.ok(!JSON.stringify(c).includes("/result/"));
+  // 할인 중이면 990원 배너(1200×600)
+  const pc = shareCard(C, { name: "물과 뭍 사이", image: "/images/tarot/card-14-between.webp", reversed: false }, true, "https://t.example", false, { price: 990, list: 1900 });
+  assert.equal(pc.imageUrl, "https://t.example/images/tarot/share/banner-990.jpg");
+  assert.deepEqual([pc.imageWidth, pc.imageHeight], [1200, 600]);
+  assert.ok(fs.existsSync(new URL("../../public/images/tarot/share/banner-990.jpg", import.meta.url)));
   assert.equal(shareCard(C, { name: "x", image: "/images/tarot/card-14-between.webp", reversed: false }, false).description, C.kakao_desc);
   assert.equal(shareUrl("link_copy", "https://t.example"), "https://t.example/?utm_source=link_copy&utm_medium=share");
 });

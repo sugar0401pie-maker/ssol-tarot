@@ -41,11 +41,18 @@ function titleFor(c: ShareCopy, name: string, first: boolean): string {
   return ((first && c.kakao_title_first) || c.kakao_title).replace("{card}", name);
 }
 
+/** 990원 배너(owner 2026-12-04, 1200×600). 한국어 할인 기간의 카카오 카드·첫 화면 링크 미리보기 그림. */
+export const SHARE_BANNER = { path: "/images/tarot/share/banner-990.jpg", width: 1200, height: 600 };
+
 export function shareCard(c: ShareCopy, third: { name: string; image: string; reversed: boolean }, decision: boolean, site = SITE_URL, first = false, promo: SharePromo = null) {
+  // 할인 중인 한국어 카드면 990원 배너, 아니면 카드 그림(800×800)
+  const banner = !!promo && promo.price < promo.list && !/(^|\/)en\/card-/.test(third.image);
   return {
     title: titleFor(c, third.name, first),
     description: shareDesc(c, decision, promo),
-    imageUrl: site + kakaoImagePath(third.image, third.reversed),
+    imageUrl: site + (banner ? SHARE_BANNER.path : kakaoImagePath(third.image, third.reversed)),
+    imageWidth: banner ? SHARE_BANNER.width : 800,
+    imageHeight: banner ? SHARE_BANNER.height : 800,
     url: shareUrl("kakao", site),
     button: c.button,
   };
