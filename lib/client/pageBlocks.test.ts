@@ -9,7 +9,8 @@ import { runCase } from "../tarot/fixtures/runCase.mjs";
 const data = JSON.parse(fs.readFileSync(new URL("../../data/tarot_data.json", import.meta.url), "utf8"));
 const tables = JSON.parse(fs.readFileSync(new URL("../../data/decision_tables.json", import.meta.url), "utf8"));
 const r = runCase(fileURLToPath(new URL("../tarot/fixtures/도현/", import.meta.url)), data, tables);
-const O = resultParseOpts();
+// 신년 테마 기간 밖 날짜로(자리 이름이 원래 이름인 경우를 본다)
+const O = resultParseOpts(undefined, new Date("2027-03-01T12:00:00+09:00"));
 const page = (n: number) => r.paid.find((p: { page: number }) => p.page === n);
 const types = (b: Block[]) => b.map((x) => x.type);
 

@@ -6,6 +6,7 @@
 //  - 3장 타로의 자리 이름 '지금의 나, 붙잡고 있는 것, 다음 한 걸음' → 지금 결과 화면의 '지나온 길, 지금의 흐름, 앞으로의 열쇠'.
 // '출시 3주 만에 30만 명'은 owner가 정한 표시 문구(lib/seo/home.ts와 같은 근거).
 import { currentReportPrice, REPORT_LIST_PRICE, won } from "../billing/pricing.ts";
+import { isNewYear, NEWYEAR_HOME_META } from "../theme/newYear.ts";
 
 export type PageMeta = { title: string; description: string; ogTitle: string; ogDescription: string };
 
@@ -182,7 +183,8 @@ export const PAGE_META: Record<string, PageMeta> = {
 
 /** 주소(예: "/", "/cards/the-fool")의 문구에 지금 가격을 넣어 돌려준다. 표에 없는 주소면 null. */
 export function pageMeta(path: string, now: Date = new Date()): PageMeta | null {
-  const m = PAGE_META[path];
+  // 2027 신년 테마(owner 2026-12-04): 첫 화면 검색·미리보기 문구만 기간 안에 바꾼다
+  const m = path === "/" && isNewYear(now) ? NEWYEAR_HOME_META : PAGE_META[path];
   if (!m) return null;
   const price = won(currentReportPrice(now));
   // {off} = 정가 대비 할인율(owner 2026-12-03 링크 미리보기 "48% 할인가 990원"). 할인이 끝나 0%가 되면 그 앞뒤 표현을 뺀다.

@@ -33,6 +33,7 @@ import { FOLLOWUP_DB, shouldAskFollowup, checkAnswers, type FollowupAnswer } fro
 import { MULTI_DB, multiFor, checkChoice } from "@/lib/tarot-glue/multiWorry";
 import { composeFocus, applyFocus, multiQuestion } from "@/lib/tarot/multiWorry.js";
 import { buildChatSummary } from "@/lib/tarot-glue/chatSummary";
+import { isNewYear, NEWYEAR_PROMPT_ADDENDUM, themeDeep } from "@/lib/theme/newYear";
 import { mergeE } from "@/lib/tarot/validateV4.js";
 import { REPORT_ORDER_NAME, REPORT_ORDER_NAME_EN, currencyForLocale, currentReportPrice, reportPriceFor, toMajor, toMinor, tossKeyKind, tossKeysFor, usdCheckoutEnabled, variantKeyFor, consentVersionFrom } from "@/lib/billing/pricing";
 import { hasCompAccess } from "@/lib/billing/compAccess";
@@ -113,7 +114,15 @@ const screenFor = (locale: Locale, text: string) => (locale === "en" ? screenTex
 function promptsFor(locale: Locale) {
   return locale === "en"
     ? { A: CLASSIFY_SYSTEM_EN, A2: FRAME_SYSTEM_EN, C: C_SYSTEM_EN, D: D_SYSTEM_EN, E1: E1_SYSTEM_EN, E2: E2_SYSTEM_EN }
-    : { A: CLASSIFY_SYSTEM, A2: FRAME_SYSTEM, C: C_SYSTEM, D: D_SYSTEM, E1: E1_SYSTEM, E2: E2_SYSTEM };
+    : isNewYear()
+      ? // 2027 신년 테마(owner 2026-12-04, 2027-01-31까지): 결과 글을 쓰는 C·D·E1·E2 끝에 고정 안내 한 단락(값 치환 없음). 분류(A·A2)는 그대로.
+        { A: CLASSIFY_SYSTEM, A2: FRAME_SYSTEM, C: `${C_SYSTEM}\n\n${NEWYEAR_PROMPT_ADDENDUM}`, D: `${D_SYSTEM}\n\n${NEWYEAR_PROMPT_ADDENDUM}`, E1: `${E1_SYSTEM}\n\n${NEWYEAR_PROMPT_ADDENDUM}`, E2: `${E2_SYSTEM}\n\n${NEWYEAR_PROMPT_ADDENDUM}` }
+      : { A: CLASSIFY_SYSTEM, A2: FRAME_SYSTEM, C: C_SYSTEM, D: D_SYSTEM, E1: E1_SYSTEM, E2: E2_SYSTEM };
+}
+
+/** 2027 신년 테마: 화면으로 보내는 결과 글의 자리 이름·기간 말을 바꾼다(한국어만, 기간 안에만). */
+function themed<T>(locale: Locale, r: T): T {
+  return locale !== "en" && isNewYear() ? themeDeep(r) : r;
 }
 
 // ---------- 접근 확인 ----------
@@ -698,8 +707,8 @@ export async function getResult(s: SessionRow) {
       nickname: s.nickname,
       createdAt: s.created_at,
       cards: cardsView(picks, true),
-      pages: sanitizePaid(pages, { other: lean?.other ?? null, locale }),
-      notice: resultNotice(safety, locale),
+      pages: themed(locale, sanitizePaid(pages, { other: lean?.other ?? null, locale })),
+      notice: themed(locale, resultNotice(safety, locale)),
       locale,
       paid: true,
       decision,
@@ -712,9 +721,9 @@ export async function getResult(s: SessionRow) {
     nickname: s.nickname,
     createdAt: s.created_at,
     cards: cardsView(picks, false),
-    pages: sanitizeUnpaid(pages, locale),
+    pages: themed(locale, sanitizeUnpaid(pages, locale)),
     // v4: 안내 박스는 폭력(구체 행동)·관계 속 두려움일 때만(주의 단계 삭제). 결제와 상관없이 보임.
-    notice: resultNotice(safety, locale),
+    notice: themed(locale, resultNotice(safety, locale)),
     locale,
     paid: false,
     // 결정형 고민인지(세 장이 한쪽을 골랐는지)만 — 어느 쪽인지는 보내지 않는다. 결제 카드 문구를 고르는 데 쓴다.

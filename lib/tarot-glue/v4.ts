@@ -2,6 +2,7 @@
 //   ① 방향 계산(decision.js)  ② C 호출 입력 만들기  ③ 10쪽 조립(buildPages → buildPagesV4, v4.2)  ④ 결제 전 응답 거르기
 // 원본 패키지 코드(lib/tarot/*.js)는 바꾸지 않는다.
 import { applyCardGist } from "./cardGist.ts";
+import { isNewYear, themeDeep } from "../theme/newYear.ts";
 import { secretThird, type SecretCopy } from "./secretThird.ts";
 import { applyReportLines } from "./reportLines.ts";
 import { challengeFor, dbChallengeInput, applyStored, applyChallengePages } from "./challenge.ts";
@@ -441,14 +442,14 @@ export function sanitizePaid(pages: any[], ctx: TidyCtx = {}): any[] {
 
 // 결과 화면 줄 해석기(lib/client/pageBlocks.ts)에 넘길 설정. 소제목 목록은 패키지(pagesV4.js의 SUBHEADS)와
 // 데이터 문구(copy.result.v4·flow_titles)를 합친다 — 데이터 쪽 문구가 바뀌어도 소제목으로 그려지게.
-export function resultParseOpts(locale?: Locale) {
+export function resultParseOpts(locale?: Locale, now: Date = new Date()) {
   const { data } = bd(locale);
   const r = data.copy.result as any;
   const v4 = r.v4 ?? {};
   const fromData = [v4.summary_title, v4.direction_title, v4.decide_title, v4.plan_head?.stay, v4.plan_head?.move, v4.plan_head?.none,
     ...Object.values(r.flow_titles ?? {}), r.tendency_title].filter((x): x is string => typeof x === "string");
   const sec = [r.reflect_title].filter((x): x is string => typeof x === "string");
-  return {
+  const opts = {
     subheads: [...new Set([...pkg(locale).pages.SUBHEADS, ...fromData, PLAN_MOVED_HEAD])].filter((x) => !sec.includes(x)),
     secHeads: sec,
     subMaxLen: locale === "en" ? 110 : 40,
@@ -456,4 +457,6 @@ export function resultParseOpts(locale?: Locale) {
     positions: data.positions.map((p) => p.name),
     forceLabels: r.force_labels as { up: string[]; flat: string[]; down: string[] },
   };
+  // 2027 신년 테마: 결과 글의 자리 이름·소제목이 바뀌므로 해석 설정도 같은 규칙으로(owner 2026-12-04)
+  return locale !== "en" && isNewYear(now) ? themeDeep(opts) : opts;
 }

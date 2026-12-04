@@ -3,6 +3,7 @@ import { bundleFor } from "@/lib/i18n/bundle";
 import type { Locale } from "@/lib/i18n/locale";
 import { stripMemo } from "@/lib/i18n/stripMemo";
 import followupDb from "@/data/followup_questions.json";
+import { isNewYear, themeCopy } from "@/lib/theme/newYear";
 
 // 브라우저로 보내는 데이터는 화면 문구와 공개 카드 정보뿐이다. tarot_data.json 전체(실천·처방·마무리 같은
 // 유료 DB 문장 포함)를 클라이언트 번들에 넣지 않으려고, 서버 컴포넌트가 필요한 부분만 골라 props로 넘긴다.
@@ -13,6 +14,8 @@ export function clientCopy(locale: Locale = "ko") {
   // 메모 칸(owner·Claude 초안 등 설명)은 빼고 보낸다(owner 2026-11-21) — 페이지 소스에 남지 않게.
   const copy: Partial<Copy> = stripMemo({ ...bundleFor(locale).data.copy });
   delete copy.cta_chat;
+  // 2027 신년 테마(owner 2026-12-04, 한국어만, 2027-01-31까지) — 기간이 끝나면 원래 문구
+  if (locale === "ko" && isNewYear()) return themeCopy(copy) as Omit<Copy, "cta_chat">;
   return copy as Omit<Copy, "cta_chat">;
 }
 
