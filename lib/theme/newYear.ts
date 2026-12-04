@@ -23,6 +23,8 @@ export function themeText(s: string): string {
   t = t.replace(/지나온 길로/g, "지나온 2026년으로").replace(/지나온 길/g, "지나온 2026년");
   t = t.replace(/앞으로의 열쇠/g, "2027년의 열쇠");
   t = t.replace(/앞으로 (?:약 )?6개월(으로|과|이|은|을)?/g, (_m, j?: string) => "2027년 상반기" + (j ? JOSA[j] : ""));
+  // AI가 '앞으로 6개월의 앞으로의 열쇠'처럼 쓴 글이 바뀌면 '2027년 상반기의 2027년의 열쇠'로 겹친다 → 한 번만
+  t = t.replace(/2027년 상반기의 2027년의 열쇠/g, "2027년의 열쇠");
   return t;
 }
 

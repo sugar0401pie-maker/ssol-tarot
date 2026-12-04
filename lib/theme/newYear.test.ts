@@ -20,6 +20,7 @@ test("자리 이름·기간 말 바꾸기(조사 포함)", () => {
   assert.equal(themeText("사귄 지 6개월 됐어요"), "사귄 지 6개월 됐어요");
   assert.equal(themeText("카드가 가리키는 방향"), "카드가 가리키는 2027년의 방향");
   assert.equal(themeText("작심삼일 챌린지"), "새해 작심삼일 챌린지");
+  assert.equal(themeText("앞으로 6개월의 앞으로의 열쇠(세 번째 카드)인"), "2027년의 열쇠(세 번째 카드)인");
   assert.equal(themeText("작심삼일 챌린지를 시작해요"), "작심삼일 챌린지를 시작해요");
   assert.equal(themeText("이 고민이 생기기까지, 나는 어떻게 해 왔을까?"), "2026년, 이 고민 앞에서 나는 어떻게 해 왔을까?");
 });
