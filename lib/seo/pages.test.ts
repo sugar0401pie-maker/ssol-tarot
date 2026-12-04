@@ -45,6 +45,6 @@ test("2027 신년 테마 기간(2026-12-04 ~ 2027-01-31)에는 첫 화면 검색
   assert.ok(m.description.includes("2027년을 맞이해보세요"));
   assert.equal(m.ogTitle, "990원 신년 타로 | 쏠 타로 하우스");
   for (const t of Object.values(m)) for (const w of ["운세", "예언", "운명", "맞힌다"]) assert.ok(!t.includes(w), w);
-  assert.ok(pageMeta("/", new Date("2027-02-01T00:00:00+09:00"))!.title.startsWith("쏠 타로 하우스"));
+  assert.ok(!pageMeta("/", new Date("2027-02-01T00:00:00+09:00"))!.title.includes("신년")); // 끝나면 평소 문구(Bing 대응 문구표)
   assert.ok(pageMeta("/about", new Date("2026-12-20T12:00:00+09:00"))!.title.includes("소개"));
 });
