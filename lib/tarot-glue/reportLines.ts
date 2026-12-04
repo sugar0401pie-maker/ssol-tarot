@@ -246,7 +246,7 @@ function practiceItem(slot: string, p: Practice, cue: string): string {
 }
 function cueOf(frame: any, safety = "none"): string {
   const sid = frame?.sub_id;
-  const scene = sid ? Object.values((RL.cue.scene ?? {}) as Record<string, { cue: string; subs: string[] }>).find((s) => s.subs.includes(sid)) : null;
+  const scene = sid ? Object.values((RL.cue.scene ?? {}) as Record<string, { cue: string; subs: string[] }>).find((s) => Array.isArray(s?.subs) && s.subs.includes(sid)) /* v3.14: subs가 없는 장면 항목(메모 등)은 건너뜀 */ : null;
   // v2.3.28: 영역 묶음(variant)의 앞머리를 세부·틀보다 먼저
   const variant = sid ? areaVariant(sid, { confidence: frame?.confidence ?? "high", safety }, RL) : null;
   return cueFor({ subId: sid, frameId: frame?.frame_id, sceneCue: scene?.cue ?? null, variant }, RL);
@@ -304,7 +304,7 @@ export function applyReportLines(pages: Page[], ctx: LinesCtx): Page[] {
 // 저장하지 않고 관리자 엑셀을 만들 때 다시 계산(결정론적). lean이 없으면(방향 없음·카드 3장 전) 카드 모양은 null.
 export function analysisFields({ frame, lean, safety, picks = [], worryText = "", freeLines = null }: { frame: any | null; lean: any | null; safety?: LinesCtx["safety"]; picks?: ExpandedPick[]; worryText?: string; freeLines?: LinesCtx["freeLines"] }): {
   worry_type: "OUTCOME" | "CHOICE" | "SITUATION"; card_pattern: string | null; area_variant: string;
-  sub2: string | null; deep: ReturnType<typeof deepEvent> | null; sub_id: string | null; confidence: string | null;
+  sub2: string | null; deep: ReturnType<typeof deepEvent> | null; sub_id: string | null; confidence: string | null; fix_how: string | null;
 } {
   // v3.0 기록 칸: sub2 · deep_level · deep_signal · deep_thought_sub · deep_source(앞단 강조가 어떻게 나갔는지)
   const deep = frame && picks.length >= 2 ? deepOf({ frame, picks, safety: safety ?? null, worryText, freeLines }) : null;
@@ -318,5 +318,7 @@ export function analysisFields({ frame, lean, safety, picks = [], worryText = ""
     // v3.6: 화면에 실제로 쓰인(결과 틀로 맞춘 뒤) 세부와 판별 확신 — 엑셀 '세부 고민'이 원래 값을 보여 2순위와 같아 보이던 것 정리
     sub_id: typeof frame?.sub_id === "string" && frame.sub_id ? frame.sub_id : null,
     confidence: typeof frame?.confidence === "string" ? frame.confidence : null,
+    // v3.14: 세부를 어떻게 채웠는지(resolveFrame frame_fix.how — kept·sub_from_frame·sub_from_area …)
+    fix_how: typeof frame?.frame_fix?.how === "string" ? frame.frame_fix.how : null,
   };
 }

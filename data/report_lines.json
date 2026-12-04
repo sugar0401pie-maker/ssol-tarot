@@ -706,6 +706,176 @@
  "area_variants": {
   "note": "1·2쪽 카드 문장의 셋째 문장만 바꿈. 세부가 없거나, 확신이 낮거나, 안전 표시가 있으면 COMMON(기존 문장). v2.3.17: 진로를 정하는 중인 세부 4개는 PATHFIND(새 문장 88개)로. v2.3.28: 연애 4묶음을 13묶음으로, 직장 2묶음을 6묶음으로 나눔(새 문장 1,144개). 새 묶음은 세부 목록(subs)으로 고르고, 목록에 없는 연애·직장 세부는 기존 묶음으로 감. v2.3.29: 지나온 길 문장은 공통(COMMON)만 빼고 단정형(~습니다)으로 바꿈. 덧줄·기저 생각은 deep_read.json.",
   "variants": {
+   "LOVE_MARRY": {
+    "name": "연애 · 결혼",
+    "subs": [
+     "MR-THIS",
+     "MR-PARTNER",
+     "MR-REAL",
+     "MR-FAMILY",
+     "RL-LIVE"
+    ],
+    "partner": true,
+    "since": "v2.3.28"
+   },
+   "LOVE_LAST": {
+    "name": "연애 · 오래 갈지·진심",
+    "subs": [
+     "RL-LAST",
+     "RL-TRUE",
+     "RL-OTHER",
+     "RL-BALANCE",
+     "RL-APART",
+     "RL-HEART"
+    ],
+    "partner": true,
+    "since": "v2.3.28"
+   },
+   "LOVE_BREAK": {
+    "name": "연애 · 헤어질지",
+    "subs": [
+     "RL-STAY",
+     "RL-BREAK",
+     "RL-COND"
+    ],
+    "partner": true,
+    "since": "v2.3.28"
+   },
+   "CRUSH_CHANCE": {
+    "name": "연애 · 이어질 수 있을지",
+    "subs": [
+     "CR-CHANCE",
+     "CR-DISTANCE",
+     "CR-TAKEN",
+     "CR-LATE",
+     "CR-LONGCRUSH",
+     "CR-DEFINE",
+     "CR-TWO",
+     "CR-ONEWAY",
+     "CR-COND",
+     "CR-ASKED",
+     "CR-WAITOTHER",
+     "CR-SETTLE",
+     "CR-REBOUND",
+     "CR-PUSHED",
+     "CR-DRIFT",
+     "CR-UNWANTED",
+     "CR-PASSING"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "CRUSH_MIND": {
+    "name": "연애 · 상대의 마음·반응",
+    "subs": [
+     "CR-MIND",
+     "CR-SIGNAL",
+     "CR-WAIT",
+     "CR-FEEL",
+     "CR-WHATWANT",
+     "CR-ANSWERWAIT",
+     "CR-HOLD",
+     "CR-BLOWHOT",
+     "CR-SWEPT",
+     "CR-GHOSTED",
+     "CR-FULL"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "SINGLE_SELF": {
+    "name": "연애 · 나에 대한 의심·오래 혼자",
+    "subs": [
+     "LV-ABLE",
+     "LV-LONGSOLO",
+     "LV-LONELY"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "SINGLE_MEET": {
+    "name": "연애 · 만날 기회가 없음",
+    "subs": [
+     "LV-NOCHANCE",
+     "LV-IDEAL",
+     "LV-BLINDDATE",
+     "LV-SOMEONLY"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "EX_REUNION": {
+    "name": "연애 · 재회",
+    "subs": [
+     "EX-CHANCE",
+     "EX-REACH",
+     "EX-REPEAT",
+     "EX-RECONTACT"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "EX_MIND": {
+    "name": "연애 · 헤어진 사람의 마음·연락",
+    "subs": [
+     "EX-MIND",
+     "EX-WAIT",
+     "EX-THEYMOVED"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "WORK_GET": {
+    "name": "직장 · 이직이 될지",
+    "subs": [
+     "WK-MOVE",
+     "WK-PREP",
+     "WK-JOINWAIT"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "WORK_QUIT": {
+    "name": "직장 · 그만둘지",
+    "subs": [
+     "WK-QUIT",
+     "WK-AFTER",
+     "WK-WHEN",
+     "WK-EXIT",
+     "WK-FORGOAL",
+     "WK-REST",
+     "WK-IMPULSE",
+     "WK-QUITOPEN",
+     "WK-RELEASE"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "WORK_FIT": {
+    "name": "직장 · 이 일이 맞는지·바꿀지",
+    "subs": [
+     "WK-SWITCH",
+     "WK-FIT"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
+   "WORK_SETTLE": {
+    "name": "직장 · 적응·자리",
+    "subs": [
+     "WK-ADAPT",
+     "WK-NEWJOB",
+     "WK-SECURE",
+     "WK-PROMO",
+     "WK-PERFORM",
+     "WK-SINK",
+     "WK-LETGO",
+     "WK-EXPIRE",
+     "WK-INDUSTRY"
+    ],
+    "partner": false,
+    "since": "v2.3.28"
+   },
    "WORK_MOVE": {
     "name": "직장 · 남을지 옮길지",
     "subs": [
@@ -717,7 +887,8 @@
      "WK-PASSED",
      "WK-NEGO",
      "WK-QUITLAND",
-     "WK-REASSIGN"
+     "WK-REASSIGN",
+     "WK-GEN"
     ]
    },
    "WORK_NOW": {
@@ -760,7 +931,8 @@
      "MR-WHEN",
      "MR-WHO",
      "MR-WHETHER",
-     "MR-PRESSURE"
+     "MR-PRESSURE",
+     "LOVE-GEN"
     ]
    },
    "EXLOVE": {
@@ -802,6 +974,16 @@
      "PT-DREAM"
     ]
    },
+   "PATHFIND": {
+    "name": "진로를 정하는 중",
+    "subs": [
+     "PT-WHAT",
+     "PT-TWO",
+     "PT-MEANING",
+     "PT-MAJOR",
+     "PT-PATH"
+    ]
+   },
    "MONEY": {
     "name": "돈·집",
     "prefix": [
@@ -831,186 +1013,6 @@
     "except": [
      "PT-DREAM"
     ]
-   },
-   "PATHFIND": {
-    "name": "진로를 정하는 중",
-    "subs": [
-     "PT-WHAT",
-     "PT-TWO",
-     "PT-MEANING",
-     "PT-MAJOR",
-     "PT-PATH"
-    ]
-   },
-   "WORK_SETTLE": {
-    "name": "직장 · 적응·자리",
-    "subs": [
-     "WK-ADAPT",
-     "WK-NEWJOB",
-     "WK-SECURE",
-     "WK-PROMO",
-     "WK-PERFORM",
-     "WK-SINK",
-     "WK-LETGO",
-     "WK-EXPIRE",
-     "WK-INDUSTRY"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "LOVE_LAST": {
-    "name": "연애 · 오래 갈지·진심",
-    "subs": [
-     "RL-LAST",
-     "RL-TRUE",
-     "RL-OTHER",
-     "RL-BALANCE",
-     "RL-APART",
-     "RL-HEART"
-    ],
-    "partner": true,
-    "since": "v2.3.28"
-   },
-   "CRUSH_CHANCE": {
-    "name": "연애 · 이어질 수 있을지",
-    "subs": [
-     "CR-CHANCE",
-     "CR-DISTANCE",
-     "CR-TAKEN",
-     "CR-LATE",
-     "CR-LONGCRUSH",
-     "CR-DEFINE",
-     "CR-TWO",
-     "CR-ONEWAY",
-     "CR-COND",
-     "CR-ASKED",
-     "CR-WAITOTHER",
-     "CR-SETTLE",
-     "CR-REBOUND",
-     "CR-PUSHED",
-     "CR-DRIFT",
-     "CR-UNWANTED",
-     "CR-PASSING"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "WORK_FIT": {
-    "name": "직장 · 이 일이 맞는지·바꿀지",
-    "subs": [
-     "WK-SWITCH",
-     "WK-FIT"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "LOVE_BREAK": {
-    "name": "연애 · 헤어질지",
-    "subs": [
-     "RL-STAY",
-     "RL-BREAK",
-     "RL-COND"
-    ],
-    "partner": true,
-    "since": "v2.3.28"
-   },
-   "WORK_QUIT": {
-    "name": "직장 · 그만둘지",
-    "subs": [
-     "WK-QUIT",
-     "WK-AFTER",
-     "WK-WHEN",
-     "WK-EXIT",
-     "WK-FORGOAL",
-     "WK-REST",
-     "WK-IMPULSE",
-     "WK-QUITOPEN",
-     "WK-RELEASE"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "WORK_GET": {
-    "name": "직장 · 이직이 될지",
-    "subs": [
-     "WK-MOVE",
-     "WK-PREP",
-     "WK-JOINWAIT"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "SINGLE_SELF": {
-    "name": "연애 · 나에 대한 의심·오래 혼자",
-    "subs": [
-     "LV-ABLE",
-     "LV-LONGSOLO",
-     "LV-LONELY"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "CRUSH_MIND": {
-    "name": "연애 · 상대의 마음·반응",
-    "subs": [
-     "CR-MIND",
-     "CR-SIGNAL",
-     "CR-WAIT",
-     "CR-FEEL",
-     "CR-WHATWANT",
-     "CR-ANSWERWAIT",
-     "CR-HOLD",
-     "CR-BLOWHOT",
-     "CR-SWEPT",
-     "CR-GHOSTED",
-     "CR-FULL"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "LOVE_MARRY": {
-    "name": "연애 · 결혼",
-    "subs": [
-     "MR-THIS",
-     "MR-PARTNER",
-     "MR-REAL",
-     "MR-FAMILY",
-     "RL-LIVE"
-    ],
-    "partner": true,
-    "since": "v2.3.28"
-   },
-   "SINGLE_MEET": {
-    "name": "연애 · 만날 기회가 없음",
-    "subs": [
-     "LV-NOCHANCE",
-     "LV-IDEAL",
-     "LV-BLINDDATE",
-     "LV-SOMEONLY"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "EX_REUNION": {
-    "name": "연애 · 재회",
-    "subs": [
-     "EX-CHANCE",
-     "EX-REACH",
-     "EX-REPEAT",
-     "EX-RECONTACT"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
-   },
-   "EX_MIND": {
-    "name": "연애 · 헤어진 사람의 마음·연락",
-    "subs": [
-     "EX-MIND",
-     "EX-WAIT",
-     "EX-THEYMOVED"
-    ],
-    "partner": false,
-    "since": "v2.3.28"
    }
   }
  },
@@ -5834,7 +5836,8 @@
    "ML-SHARE": "집에서 서운한 마음이 올라올 때",
    "ML-MONEY": "집에서 서운한 마음이 올라올 때",
    "ML-INLAW": "집에서 서운한 마음이 올라올 때",
-   "ML-PARENTING": "집에서 서운한 마음이 올라올 때"
+   "ML-PARENTING": "집에서 서운한 마음이 올라올 때",
+   "PR-GEN": "사람을 만나고 돌아왔을 때"
   },
   "note": "순서: 세부의 장면(scene) 머리말 → 세부 머리말(sub) → 틀 머리말(frame). v2.3.17: scene(쏘웰라 장면 맥락 39개, 세부 묶음) → sub → frame 순.",
   "scene": {

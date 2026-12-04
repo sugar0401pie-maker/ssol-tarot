@@ -293,10 +293,15 @@ test("세부 고민 기본값·3쪽 영역 이름", () => {
   const sub = areaPhraseFor(f, null, {});
   assert.ok(sub && sub.length > 0, "세부 고민 이름이 먼저");
   // 없는 id는 지우고, 묶음 이름 → 영역 이름 순서
-  const g = prepareFrame({ table: null, decision_source: "none", worry_type: "situation", options_ranked: [], core_question: "이직할까요?", sub_id: "ZZ-NOPE", area: "LOV" }, null);
+  // v3.14(CSO 12/03): 세부·틀을 못 찾아도 영역이 있으면 그 영역의 큰 카테고리 세부(LOVE-GEN)로 채운다
+  const gen = prepareFrame({ table: null, decision_source: "none", worry_type: "situation", options_ranked: [], core_question: "이직할까요?", sub_id: "ZZ-NOPE", area: "LOV" }, null);
+  assert.equal(gen.sub_id, "LOVE-GEN");
+  assert.equal(gen.frame_fix?.how, "sub_from_area");
+  // 영역도 없으면 예전처럼 비운다(묶음 이름 → 영역 이름 순서는 그대로)
+  const g = prepareFrame({ table: null, decision_source: "none", worry_type: "situation", options_ranked: [], core_question: "이직할까요?", sub_id: "ZZ-NOPE", area: null }, null);
   assert.equal(g.sub_id, null);
-  assert.equal(areaPhraseFor(g, "LOV_MARRY", { LOV_MARRY: "결혼을 앞둔 연애 고민", LOV: "x" }), "결혼을 앞둔 연애 고민");
-  assert.equal(areaPhraseFor(g, null, { LOV: "연애 이름" }), "연애 이름");
+  assert.equal(areaPhraseFor({ ...g, area: "LOV" }, "LOV_MARRY", { LOV_MARRY: "결혼을 앞둔 연애 고민", LOV: "x" }), "결혼을 앞둔 연애 고민");
+  assert.equal(areaPhraseFor({ ...g, area: "LOV" }, null, { LOV: "연애 이름" }), "연애 이름");
   // 세부 고민의 영역이 고민 틀 영역과 어긋나면 세부 이름은 쓰지 않는다
   assert.equal(areaPhraseFor({ sub_id: "MR-REAL", area: "CAR" }, null, { CAR: "직장 이름" }), "직장 이름");
 });

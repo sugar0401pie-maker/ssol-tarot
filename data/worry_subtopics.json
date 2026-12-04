@@ -1,6 +1,6 @@
 {
- "version": "v17",
- "note": "A2 v4.9가 sub_id를 고르면 3쪽 첫 문장(phrase)·중간 결과 묶음(mid)·빈 칸(area·love_status·love_topic) 기본값으로 씀. | v2: 세부마다 table_rule{mode fixed·choose·none, default, allowed, choose_by}. 코드 resolveTable()이 A2의 table을 이 규칙으로 맞춤(영역이 세부와 같을 때만, 안전 주의면 표를 새로 붙이지 않음). | v3: result_key = 영역|기본 점수표|중간 결과 묶음. 세부를 틀려도 result_key가 같으면 결과 틀(점수표·3쪽 중간 결과)은 같음 → 정확도를 엄격/결과 기준 둘로 잼. | v4: frames = 결과 틀(영역·기본 점수표·중간 결과 묶음이 같은 세부 묶음). 세부마다 frame 칸. A2 v4.12는 틀을 먼저 고르고 그 안에서 세부를 고름. 코드 resolveFrame(). | v17(v3.5): 초안 세부 37개 추가(draft:true, parent). 세부 193.",
+ "version": "v18",
+ "note": "A2 v4.9가 sub_id를 고르면 3쪽 첫 문장(phrase)·중간 결과 묶음(mid)·빈 칸(area·love_status·love_topic) 기본값으로 씀. | v2: 세부마다 table_rule{mode fixed·choose·none, default, allowed, choose_by}. 코드 resolveTable()이 A2의 table을 이 규칙으로 맞춤(영역이 세부와 같을 때만, 안전 주의면 표를 새로 붙이지 않음). | v3: result_key = 영역|기본 점수표|중간 결과 묶음. 세부를 틀려도 result_key가 같으면 결과 틀(점수표·3쪽 중간 결과)은 같음 → 정확도를 엄격/결과 기준 둘로 잼. | v4: frames = 결과 틀(영역·기본 점수표·중간 결과 묶음이 같은 세부 묶음). 세부마다 frame 칸. A2 v4.12는 틀을 먼저 고르고 그 안에서 세부를 고름. 코드 resolveFrame(). | v17(v3.5): 초안 세부 37개 추가(draft:true, parent). 세부 193. | v18(v3.14, CSO 12/03): 큰 카테고리 세부 10(…-GEN, general:true). 세부·틀 둘 다 못 찾으면 area_general[area]로 계산(코드 resolveFrame \"sub_from_area\"). A2 후보 목록·틀 안 세부에는 넣지 않음.",
  "subs": {
   "LV-WHEN": {
    "group": "연애 시작",
@@ -6822,6 +6822,363 @@
    "frame": "F45",
    "draft": true,
    "parent": "PR-CUT"
+  },
+  "LOVE-GEN": {
+   "group": "큰 카테고리",
+   "name": "연애 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 연애 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "love_wish",
+   "tarot_count": 0,
+   "area": "LOV",
+   "love_status": "single",
+   "love_topic": "new",
+   "table": "newlove",
+   "want": "when",
+   "mid": "LOV_SINGLE",
+   "phrase": "연애 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "fixed",
+    "default": "newlove",
+    "allowed": [
+     "newlove"
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(120/122)",
+    "gold": {
+     "newlove": 120,
+     "approach": 1,
+     "progress": 1
+    }
+   },
+   "result_key": "LOV|newlove|LOV_SINGLE",
+   "frame": "F13",
+   "general": true
+  },
+  "WK-GEN": {
+   "group": "큰 카테고리",
+   "name": "직장 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 직장 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "job_change",
+   "tarot_count": 0,
+   "area": "CAR",
+   "love_status": null,
+   "love_topic": null,
+   "table": "job",
+   "want": "which",
+   "mid": "CAR",
+   "phrase": "직장 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "fixed",
+    "default": "job",
+    "allowed": [
+     "job"
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(56/57)",
+    "gold": {
+     "job": 56,
+     "start": 1
+    }
+   },
+   "revised": "v2.3.13 (직장·취업 측정 50건 검토, Claude 제안 · CSO 검수 전)",
+   "result_key": "CAR|job|CAR",
+   "frame": "F22",
+   "general": true
+  },
+  "JB-GEN": {
+   "group": "큰 카테고리",
+   "name": "취업 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 취업 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "job_seek_long",
+   "tarot_count": 0,
+   "area": "JOB",
+   "love_status": null,
+   "love_topic": null,
+   "table": "start",
+   "want": "when",
+   "mid": "JOB",
+   "phrase": "취업 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "fixed",
+    "default": "start",
+    "allowed": [
+     "start"
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(62/64)",
+    "gold": {
+     "start": 62,
+     "approach": 1,
+     "job": 1
+    }
+   },
+   "revised": "v2.3.13 (직장·취업 측정 50건 검토, Claude 제안 · CSO 검수 전)",
+   "result_key": "JOB|start|JOB",
+   "frame": "F28",
+   "general": true
+  },
+  "EX2-GEN": {
+   "group": "큰 카테고리",
+   "name": "시험·공부 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 시험·학업 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "exam_result_wait",
+   "tarot_count": 0,
+   "area": "EDU",
+   "love_status": null,
+   "love_topic": null,
+   "table": "start",
+   "want": "yesno",
+   "mid": "EDU",
+   "phrase": "시험·학업 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "fixed",
+    "default": "start",
+    "allowed": [
+     "start"
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(43/43)",
+    "gold": {
+     "start": 43
+    }
+   },
+   "result_key": "EDU|start|EDU",
+   "revised": "v2.3.14 (재측정 200건 검토, Claude 제안 · CSO 검수 전)",
+   "frame": "F31",
+   "general": true
+  },
+  "PT-GEN": {
+   "group": "큰 카테고리",
+   "name": "진로 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 진로 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "path_direction",
+   "tarot_count": 0,
+   "area": "DIR",
+   "love_status": null,
+   "love_topic": null,
+   "table": null,
+   "want": "how",
+   "mid": "DIR",
+   "phrase": "진로 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "none",
+    "default": null,
+    "allowed": [
+     null
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(33/37)",
+    "gold": {
+     "start": 4,
+     "None": 33
+    }
+   },
+   "result_key": "DIR|none|DIR",
+   "frame": "F35",
+   "general": true
+  },
+  "MN-GEN": {
+   "group": "큰 카테고리",
+   "name": "돈·생활 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 돈·생활 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "decision_hard",
+   "tarot_count": 0,
+   "area": "LIF",
+   "love_status": null,
+   "love_topic": null,
+   "table": null,
+   "want": "which",
+   "mid": "LIF",
+   "phrase": "돈·생활 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "choose",
+    "default": null,
+    "allowed": [
+     null,
+     "start"
+    ],
+    "choose_by": "할지 말지(실행)면 start, 둘 중 고르기면 표 없음(선택지 유지)",
+    "basis": "기준 정함(정답 예시가 갈림)",
+    "gold": {
+     "start": 15,
+     "None": 21
+    }
+   },
+   "result_key": "LIF|none|LIF",
+   "revised": "v2.3.14 (재측정 200건 검토, Claude 제안 · CSO 검수 전)",
+   "frame": "F39",
+   "general": true
+  },
+  "PR-GEN": {
+   "group": "큰 카테고리",
+   "name": "사람 관계 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 친구·사회 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "—",
+   "tarot_count": 0,
+   "area": "SOC",
+   "love_status": null,
+   "love_topic": null,
+   "table": null,
+   "want": "comfort",
+   "mid": "SOC",
+   "phrase": "친구·사회 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "choose",
+    "default": null,
+    "allowed": [
+     null,
+     "boundary",
+     "express"
+    ],
+    "choose_by": "선을 그을지면 boundary, 말을 꺼낼지면 express, 아니면 표 없음",
+    "basis": "기준 정함(정답 예시가 갈림)",
+    "gold": {
+     "None": 18,
+     "boundary": 17,
+     "express": 2
+    }
+   },
+   "result_key": "SOC|none|SOC",
+   "frame": "F47",
+   "general": true
+  },
+  "FM-GEN": {
+   "group": "큰 카테고리",
+   "name": "가족 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 가족 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "family_talk",
+   "tarot_count": 0,
+   "area": "FAM",
+   "love_status": null,
+   "love_topic": null,
+   "table": "boundary",
+   "want": "how",
+   "mid": "FAM",
+   "phrase": "가족 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "choose",
+    "default": "boundary",
+    "allowed": [
+     "boundary",
+     "express",
+     null
+    ],
+    "choose_by": "거리를 두거나 거절할지면 boundary, 말을 꺼낼지면 express, 하소연만이면 표 없음",
+    "basis": "기준 정함(정답 예시가 갈림)",
+    "gold": {
+     "None": 3,
+     "boundary": 31,
+     "move": 1,
+     "express": 15,
+     "approach": 1,
+     "start": 2
+    }
+   },
+   "result_key": "FAM|boundary|FAM",
+   "frame": "F41",
+   "general": true
+  },
+  "SF-GEN": {
+   "group": "큰 카테고리",
+   "name": "나 자신에 대한 고민 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 나 자신 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "future_vague",
+   "tarot_count": 0,
+   "area": "SELF",
+   "love_status": null,
+   "love_topic": null,
+   "table": null,
+   "want": "why",
+   "mid": "NONE",
+   "phrase": "나 자신 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "none",
+    "default": null,
+    "allowed": [
+     null
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(28/31)",
+    "gold": {
+     "None": 28,
+     "start": 3
+    }
+   },
+   "result_key": "SELF|none|NONE",
+   "frame": "F48",
+   "general": true
+  },
+  "UF-GEN": {
+   "group": "큰 카테고리",
+   "name": "운세·앞날 전반",
+   "definition": "세부를 못 찾고 결과 틀도 못 고른 운세 고민을 받는 큰 카테고리(v3.14, CSO 12/03). A2는 고르지 않음 — 코드가 area로 채움",
+   "clue": "—",
+   "vs_neighbors": "—",
+   "scene": "future_vague",
+   "tarot_count": 0,
+   "area": "FORT",
+   "love_status": null,
+   "love_topic": null,
+   "table": null,
+   "want": "when",
+   "mid": "NONE",
+   "phrase": "운세 고민",
+   "review": "CSO 12/03 승인",
+   "source": "주간 분석 12/03 — 영역별 가장 자주 나온 세부·갈래",
+   "table_rule": {
+    "mode": "none",
+    "default": null,
+    "allowed": [
+     null
+    ],
+    "choose_by": null,
+    "basis": "정답 예시 다수결(29/33)",
+    "gold": {
+     "None": 29,
+     "newlove": 1,
+     "start": 3
+    }
+   },
+   "revised": "v2.3.14 (재측정 200건 검토, Claude 제안 · CSO 검수 전)",
+   "result_key": "FORT|none|NONE",
+   "frame": "F49",
+   "general": true
   }
  },
  "frames": {
@@ -7533,5 +7890,17 @@
    "map": "휴학·자퇴·계속 다닐지 → PT-TWO / 과제·실습·졸업·졸작을 잘 마칠지 → SB-FLOW / 성적·학점·졸업 시험 → EX2-BEFORE(이미 봤으면 EX2-WAIT) / 공부 의지 → EX2-STUDY / 연구 → EX2-GRAD / 일이 몰려 벅참 → SF-TIRED / 남과 비교 → SF-BEHIND / 연구실 사람들 시선 → PR-MIND / 막연한 힘듦 → UF-ANXIOUS / 대학 생활 방향 → PT-WHAT / 수업 하나 그만 들을지 → ET-SMALL"
   }
  },
- "package": "v3.0 (2026-11-16)"
+ "package": "v3.0 (2026-11-16)",
+ "area_general": {
+  "LOV": "LOVE-GEN",
+  "CAR": "WK-GEN",
+  "JOB": "JB-GEN",
+  "EDU": "EX2-GEN",
+  "DIR": "PT-GEN",
+  "LIF": "MN-GEN",
+  "SOC": "PR-GEN",
+  "FAM": "FM-GEN",
+  "SELF": "SF-GEN",
+  "FORT": "UF-GEN"
+ }
 }
