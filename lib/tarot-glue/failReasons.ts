@@ -3,6 +3,23 @@
 // 로그에는 고민 글·AI 문장을 남기지 않는다(7장) — 따옴표 안의 글(선택지 이름 등)은 지우고 숫자·규칙 이름만.
 import { parseStoryApply } from "../tarot/assembleReport.js";
 
+// 패키지 검사(assembleReport.js analysisOk)와 같은 낱말 목록 — 패키지를 바꾸면 여기도 맞춘다(어느 낱말에 걸렸는지 AI에게 알려 주려고).
+const FORBIDDEN = ["운명", "예언", "반드시", "해결될 거예요", "안 될 거예요", "절대", "게 될 거예요", "게 될 것입니다", "진단", "최악", "**",
+  "불길", "나쁜 카드", "경고", "어릴 때부터", "오랫동안 당신", "회피형", "불안형", "헤어지", "참아야 해요", "참아야 합니다", "참으세요", "더 참아"];
+const PAST_PRESENT_OK = ["경고", "나쁜 카드"];
+const SCHOLARS = ["프랭클", "셀리그먼", "네프", "헤이스", "리네한", "엘리스", "길버트", "칙센트미하이", "반두라", "프레드릭슨", "페니베이커", "위니컷", "스나이더", "브리지스", "워든"];
+const APPROACH = ["나-전달법", "먼저 연락", "먼저 다가가", "마음을 전해", "솔직하게 말해 보"];
+const SUGGEST = /(보세요|하세요|보면 좋|하면 좋|해 봐요|보는 건 어떨|보면 어떨|보는 것도 (하나의 )?방법|봅시다|해 보자|보시길|보길 바)/;
+/** 분석 문장 규칙에 걸린 낱말들(금지어·학자 이름·영어·제안 어미). */
+function wordHits(t: string, o: { violence?: boolean; pastPresent?: boolean } = {}): string[] {
+  const out = FORBIDDEN.filter((w) => t.includes(w) && !(o.pastPresent && PAST_PRESENT_OK.includes(w))).map((w) => `금지어 '${w}'`);
+  out.push(...SCHOLARS.filter((w) => t.includes(w)).map((w) => `학자 이름 '${w}'`));
+  const en = t.match(/[A-Za-z]{3,}/); if (en) out.push(`영어 '${en[0]}'`);
+  const sg = t.match(SUGGEST); if (sg) out.push(`제안 어미 '${sg[0]}'(분석 문장이라 권유하지 않음)`);
+  if (o.violence) out.push(...APPROACH.filter((w) => t.includes(w)).map((w) => `다가가기 표현 '${w}'`));
+  return out;
+}
+
 const nSent = (t: string) => (t.match(/[^.?]+[.?](?=\s|$)/g) || []).length;
 const ends = (t: string) => /(요|다)\.$/.test(t);
 
@@ -18,6 +35,7 @@ function storyWhy(raw: unknown): string[] {
   if (p2.length < 90 || p2.length > 350) out.push(`이야기 2문단 ${p2.length}자(90~350)`);
   if (nSent(p2) < 2 || nSent(p2) > 4) out.push(`이야기 2문단 ${nSent(p2)}문장(2~4)`);
   if (!ps.every(ends)) out.push("이야기 끝맺음(요/다.) 아님");
+  out.push(...wordHits(p1, { pastPresent: true }).map((w) => `이야기 1문단 ${w}`), ...wordHits(p2).map((w) => `이야기 2문단 ${w}`));
   return out.length ? out : ["이야기 금지어·제안 표현"];
 }
 function applyWhy(raw: unknown): string[] {
@@ -28,6 +46,7 @@ function applyWhy(raw: unknown): string[] {
   if (nSent(t) < 3 || nSent(t) > 6) out.push(`장면 ${nSent(t)}문장(3~6)`);
   if (!/예를 들어|예컨대|카드를 종합하면/.test(t)) out.push("장면 표지('카드를 종합하면') 없음");
   if (!ends(t)) out.push("장면 끝맺음(요/다.) 아님");
+  out.push(...wordHits(t).map((w) => `장면 ${w}`));
   return out.length ? out : ["장면 금지어·제안 표현"];
 }
 
