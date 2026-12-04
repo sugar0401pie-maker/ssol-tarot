@@ -8,7 +8,8 @@ import { buildCUserBlock, buildDUserBlock, buildE1UserBlock, buildE2UserBlock, p
 import { challengeFor } from "../lib/tarot-glue/challenge.ts";
 import { parseC, parseE } from "../lib/tarot/validateV4.js";
 import { parseStoryApply } from "../lib/tarot/assembleReport.js";
-import { storyApplyReasons, scrubReason } from "../lib/tarot-glue/failReasons.ts";
+import { storyApplyReasons, scrubReason, retryNote } from "../lib/tarot-glue/failReasons.ts";
+const TRIES = Number(process.env.TRIES || 1); // 3이면 운영처럼 다시 쓰기(이유 알려 주기)까지
 import data from "../data/tarot_data.json" with { type: "json" };
 
 const N = Number(process.argv[2] || 8), MODEL = process.env.TAROT_AI_MODEL || "gpt-5.6-luna";
@@ -31,7 +32,7 @@ async function call(system, user, label) {
   return (j.output ?? []).flatMap((o) => o.content ?? []).filter((c) => c.type === "output_text").map((c) => c.text).join("");
 }
 const tally = { C: [0, 0], D: [0, 0], E1: [0, 0], E2: [0, 0] }, old = { 지나온길: 0, 앞으로의열쇠: 0, 앞으로6개월: 0 }, bad = { 운세: 0, 예언: 0, 운명: 0, 반드시: 0 };
-const reasons = {};
+const reasons = {}; const firstPass = { C: 0, D: 0, E1: 0, E2: 0 }; const tries = {}; const firstWhy = [];
 let y2027 = 0, y2026 = 0, newyear = 0; const samples = [];
 for (const r of test) {
   const dom = ["CAR", "DIR", "LOV", "FAM", "SOC", "LIF"].includes(r.domain) ? r.domain : "LIF";
@@ -50,7 +51,15 @@ for (const r of test) {
   ];
   const outs = await Promise.all(jobs.map(async ([label, sys, user, ok]) => {
     if (!user) return [label, "", false, ["입력 없음"]];
-    try { const raw = await call(sys, user, label); const [pass, why] = ok(raw); return [label, raw, pass, pass ? [] : why]; } catch (e) { return [label, "", false, [`호출 실패 ${e.message}`]]; }
+    let note = "", raw = "", pass = false, why = [], first = null;
+    for (let i = 0; i < (label === "C" ? 1 : TRIES); i++) {
+      try { raw = await call(sys, user + note, label); [pass, why] = ok(raw); } catch (e) { pass = false; why = [`호출 실패 ${e.message}`]; }
+      if (first === null) { first = pass; firstWhy.push(...(pass ? [] : why.map((w) => `${label}: ${scrubReason(String(w))}`))); }
+      if (pass) break;
+      note = retryNote(why);
+    }
+    if (first) firstPass[label]++; tries[label] = (tries[label] || 0) + 1;
+    return [label, raw, pass, pass ? [] : why];
   }));
   for (const [label, raw, ok, why] of outs) {
     tally[label][ok ? 0 : 1]++;
@@ -62,7 +71,9 @@ for (const r of test) {
   }
   console.log(r.id, outs.map(([l, , ok, why]) => `${l}:${ok ? "통과" : "탈락(" + why.map((w) => scrubReason(String(w))).join(" / ") + ")"}`).join(" "));
 }
-console.log("\n검증 통과/탈락:", JSON.stringify(tally));
+console.log("\n첫 답 통과:", JSON.stringify(firstPass), "/ 칸마다", N, "건");
+console.log(`최종(다시 쓰기 ${TRIES}번까지) 통과/탈락:`, JSON.stringify(tally));
+console.log("첫 답 탈락 이유:\n  " + firstWhy.join("\n  "));
 console.log("탈락 이유(규칙별 횟수):\n" + Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  ${v}회 ${k}`).join("\n"));
 console.log("AI가 그대로 쓴 옛 자리 이름(화면에서는 바꿔 보임):", JSON.stringify(old));
 console.log("금지어:", JSON.stringify(bad));

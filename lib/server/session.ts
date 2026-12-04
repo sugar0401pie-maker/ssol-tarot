@@ -33,7 +33,9 @@ import { FOLLOWUP_DB, shouldAskFollowup, checkAnswers, type FollowupAnswer } fro
 import { MULTI_DB, multiFor, checkChoice } from "@/lib/tarot-glue/multiWorry";
 import { composeFocus, applyFocus, multiQuestion } from "@/lib/tarot/multiWorry.js";
 import { buildChatSummary } from "@/lib/tarot-glue/chatSummary";
-import { scrubReason, storyApplyReasons } from "@/lib/tarot-glue/failReasons";
+import { retryNote, scrubReason, storyApplyReasons } from "@/lib/tarot-glue/failReasons";
+// 유료 리포트(D·E1·E2) 한 칸을 쓰는 최대 횟수(owner 2026-12-04 2 → 3). 50초 × 3 = 150초 < 결제 확인 함수 한도 300초
+const RETRY_TRIES = 3;
 import { isNewYear, NEWYEAR_PROMPT_ADDENDUM, themeDeep } from "@/lib/theme/newYear";
 import { mergeE } from "@/lib/tarot/validateV4.js";
 import { REPORT_ORDER_NAME, REPORT_ORDER_NAME_EN, currencyForLocale, currentReportPrice, reportPriceFor, toMajor, toMinor, tossKeyKind, tossKeysFor, usdCheckoutEnabled, variantKeyFor, consentVersionFrom } from "@/lib/billing/pricing";
@@ -1106,14 +1108,18 @@ async function generateReportInner(sessionId: string) {
 
       const runD = async () => {
         let best: ReturnType<typeof parseStoryApply> | null = null;
-        for (let i = 0; i < 2 && dBlock; i++) {
+        // owner 2026-12-04 "탈락 안 하게": 최대 3번, 다시 쓸 때는 앞 답이 걸린 규칙을 알려 준다(retryNote)
+        let note = "";
+        for (let i = 0; i < RETRY_TRIES && dBlock; i++) {
           try {
-            const dRaw = await generateText(P.D, dBlock, { timeoutMs: 50000, maxOutputTokens: 6000, label: "D" });
+            const dRaw = await generateText(P.D, dBlock + note, { timeoutMs: 50000, maxOutputTokens: 6000, label: i ? "D-retry" : "D" });
             const r = pkg(locale).assemble.parseStoryApply(dRaw, { violence });
-            if (!best || (r.story && r.apply)) best = r;
+            if (!best || (r.story && r.apply) || (r.story || r.apply) && !(best.story || best.apply)) best = r;
             if (r.story && r.apply) break;
+            const why = locale === "en" ? [] : storyApplyReasons(dRaw, { violence });
+            if (locale !== "en") note = retryNote(why);
             // 탈락 이유를 규칙 이름으로(owner 2026-12-04) — 글 내용은 남기지 않음
-            console.warn("D 검증 탈락 — 다시 시도:", locale === "en" ? "" : storyApplyReasons(dRaw, { violence }).join(" / "));
+            console.warn("D 검증 탈락 — 다시 시도:", why.join(" / "));
           } catch (e) {
             console.warn("D 호출 실패:", e instanceof Error ? e.message : "unknown");
           }
@@ -1122,11 +1128,13 @@ async function generateReportInner(sessionId: string) {
       };
       // E1·E2: 실패한 쪽만 다시 부른다(05_다음단계 v4.2). 경고(지어낸 요일을 고친 것 등)는 개수만 기록 — 내용은 남기지 않는다.
       const runE = async (part: "E1" | "E2", system: string, block: string | null) => {
-        for (let i = 0; i < 2 && block; i++) {
+        let note = "";
+        for (let i = 0; i < RETRY_TRIES && block; i++) {
           try {
-            const r = pkg(locale).validate.parseE(await generateText(system, block, { timeoutMs: 50000, maxOutputTokens: 6000, label: part }), { lean, frame, violence, part, worryText: s.worry_text ?? "", challenge: part === "E2" && Boolean(baseChallenge) });
+            const r = pkg(locale).validate.parseE(await generateText(system, block + note, { timeoutMs: 50000, maxOutputTokens: 6000, label: i ? `${part}-retry` : part }), { lean, frame, violence, part, worryText: s.worry_text ?? "", challenge: part === "E2" && Boolean(baseChallenge) });
             if (r.warnings.length) console.info(`${part} 경고:`, r.warnings.length, "건");
             if (r.E) return r.E;
+            if (locale !== "en") note = retryNote(r.errors);
             console.warn(`${part} 검증 탈락 칸:`, r.errors.length, "건 —", r.errors.map(scrubReason).join(" / "));
           } catch (e) {
             console.warn(`${part} 호출 실패:`, e instanceof Error ? e.message : "unknown");

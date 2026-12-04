@@ -47,3 +47,17 @@ export function storyApplyReasons(raw: string, opts: { violence?: boolean } = {}
 export function scrubReason(e: string): string {
   return e.replace(/[‘'"“][^’'"”]{0,80}[’'"”]/g, "…").slice(0, 120);
 }
+
+/**
+ * 다시 쓸 때 AI에게 붙이는 안내(owner 2026-12-04 "탈락 안 하게"): 앞 답이 걸린 규칙을 알려 주고 같은 형식으로 다시 쓰게 한다.
+ * AI에게만 보내는 글이라 걸린 낱말(검사기 원문)을 그대로 넣는다 — 로그에는 scrubReason으로 지운 것만 남긴다.
+ */
+export function retryNote(reasons: string[]): string {
+  const list = [...new Set(reasons.map((r) => String(r).slice(0, 160)))].slice(0, 8);
+  return [
+    "",
+    "[다시 쓰기 안내] 바로 앞에 쓴 답이 아래 검사에 걸려 쓰이지 못했습니다. 같은 형식(JSON)으로 처음부터 다시 쓰되, 이 규칙을 반드시 지켜 주세요.",
+    ...list.map((r) => `- ${r}`),
+    "글자 수·문장 수·문단 수가 걸렸다면 숫자 범위 안으로 맞추고, 문단은 빈 줄 하나로만 나눕니다. 금지어·영어 단어·흐릿한 표현·제안 표현이 걸렸다면 그 낱말을 쉬운 한국어 분석 문장으로 바꿉니다. 시점이 걸렸다면 'N개월'·'초반/중반/후반'·'~안에' 같은 시점 말을 넣습니다.",
+  ].join("\n");
+}
