@@ -8,7 +8,8 @@ import { buildCUserBlock, buildDUserBlock, buildE1UserBlock, buildE2UserBlock, p
 import { challengeFor } from "../lib/tarot-glue/challenge.ts";
 import { parseC, parseE } from "../lib/tarot/validateV4.js";
 import { parseStoryApply } from "../lib/tarot/assembleReport.js";
-import { storyApplyReasons, scrubReason, retryNote } from "../lib/tarot-glue/failReasons.ts";
+import { storyApplyReasons, scrubReason, retryNote, worryWordNote } from "../lib/tarot-glue/failReasons.ts";
+import { latinMask, maskRaw } from "../lib/tarot-glue/worryWords.ts";
 const TRIES = Number(process.env.TRIES || 1); // 3이면 운영처럼 다시 쓰기(이유 알려 주기)까지
 import data from "../data/tarot_data.json" with { type: "json" };
 
@@ -43,20 +44,23 @@ for (const r of test) {
   const { decision, lean } = decide({ frame, cls, picks, name: "테스트", safety: { violence: false }, locale: "ko" });
   const args = { name: "테스트", worryText: r.text, cls, picks, frame, lean, locale: "ko", now: new Date("2026-12-20T12:00:00+09:00") };
   const ch = challengeFor({ frame, picks, safety: { level: "none", violence: false }, worryText: r.text });
+  // 서비스와 같게: 고민 글의 영어 낱말은 검사 때만 가리고, 고민 글의 금지어는 D 첫 답부터 알린다(session.ts)
+  const lm = latinMask(r.text), mk = (raw) => maskRaw(raw, lm), mf = lm.maskDeep(frame), ml = lm.maskDeep(lean), mw = lm.mask(r.text);
   const jobs = [
-    ["C", add(C_SYSTEM), buildCUserBlock(args), (raw) => { const x = parseC(raw, { decision, strength: lean?.strength ?? null, frame, lean, violence: false }); return [Boolean(x?.links), x?.errors ?? []]; }],
-    ["D", add(D_SYSTEM), buildDUserBlock({ ...args, safety: { level: "none", violence: false } }), (raw) => { const x = parseStoryApply(raw, { violence: false }); return [Boolean(x.story && x.apply), storyApplyReasons(raw)]; }],
-    ["E1", add(E1_SYSTEM), buildE1UserBlock(args), (raw) => { const x = parseE(raw, { lean, frame, violence: false, part: "E1", worryText: r.text }); return [Boolean(x.E), x.errors]; }],
-    ["E2", add(E2_SYSTEM), buildE2UserBlock({ ...args, challenge: ch }), (raw) => { const x = parseE(raw, { lean, frame, violence: false, part: "E2", worryText: r.text, challenge: true }); return [Boolean(x.E), x.errors]; }],
+    ["C", add(C_SYSTEM), buildCUserBlock(args), (raw) => { const x = parseC(mk(raw), { decision, strength: lean?.strength ?? null, frame: mf, lean: ml, violence: false }); return [Boolean(x?.links), x?.errors ?? []]; }],
+    ["D", add(D_SYSTEM), buildDUserBlock({ ...args, safety: { level: "none", violence: false } }), (raw) => { const x = parseStoryApply(mk(raw), { violence: false }); return [Boolean(x.story && x.apply), storyApplyReasons(mk(raw))]; }],
+    ["E1", add(E1_SYSTEM), buildE1UserBlock(args), (raw) => { const x = parseE(mk(raw), { lean: ml, frame: mf, violence: false, part: "E1", worryText: mw }); return [Boolean(x.E), x.errors]; }],
+    ["E2", add(E2_SYSTEM), buildE2UserBlock({ ...args, challenge: ch }), (raw) => { const x = parseE(mk(raw), { lean: ml, frame: mf, violence: false, part: "E2", worryText: mw, challenge: true }); return [Boolean(x.E), x.errors]; }],
   ];
   const outs = await Promise.all(jobs.map(async ([label, sys, user, ok]) => {
     if (!user) return [label, "", false, ["입력 없음"]];
-    let note = "", raw = "", pass = false, why = [], first = null;
+    const wordNote = label === "D" ? worryWordNote(r.text) : "";
+    let note = wordNote, raw = "", pass = false, why = [], first = null;
     for (let i = 0; i < (label === "C" ? 1 : TRIES); i++) {
       try { raw = await call(sys, user + note, label); [pass, why] = ok(raw); } catch (e) { pass = false; why = [`호출 실패 ${e.message}`]; }
       if (first === null) { first = pass; firstWhy.push(...(pass ? [] : why.map((w) => `${label}: ${scrubReason(String(w))}`))); }
       if (pass) break;
-      note = retryNote(why);
+      note = wordNote + retryNote(why);
     }
     if (first) firstPass[label]++; tries[label] = (tries[label] || 0) + 1;
     return [label, raw, pass, pass ? [] : why];

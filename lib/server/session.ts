@@ -33,7 +33,8 @@ import { FOLLOWUP_DB, shouldAskFollowup, checkAnswers, type FollowupAnswer } fro
 import { MULTI_DB, multiFor, checkChoice } from "@/lib/tarot-glue/multiWorry";
 import { composeFocus, applyFocus, multiQuestion } from "@/lib/tarot/multiWorry.js";
 import { buildChatSummary } from "@/lib/tarot-glue/chatSummary";
-import { retryNote, scrubReason, storyApplyReasons } from "@/lib/tarot-glue/failReasons";
+import { retryNote, scrubReason, storyApplyReasons, worryWordNote } from "@/lib/tarot-glue/failReasons";
+import { latinMask, maskRaw } from "@/lib/tarot-glue/worryWords";
 // 유료 리포트(D·E1·E2) 한 칸을 쓰는 최대 횟수(owner 2026-12-04 2 → 3). 50초 × 3 = 150초 < 결제 확인 함수 한도 300초
 const RETRY_TRIES = 3;
 import { isNewYear, NEWYEAR_PROMPT_ADDENDUM, themeDeep } from "@/lib/theme/newYear";
@@ -574,7 +575,9 @@ async function prepareResultInner(sessionId: string) {
     const userBlock = buildCUserBlock({ name: s.nickname, worryText: s.worry_text, cls, picks, frame, lean, locale });
     // 연결 한 줄(C)은 최대 12초, 넘으면 그 줄 없이(스펙 7.7). 무료 결과에는 검수를 하지 않는다(owner 2026-10-21 비용 — 검수는 유료 1번만).
     const deadline = Date.now() + 12000;
-    const parse = (raw: string) => pkg(locale).validate.parseC(raw, { decision, strength: lean?.strength ?? null, frame, lean, violence: s.violence || classificationLost });
+    // 고민 글에 있던 영어 낱말(SNS 등)은 검사 때만 가렸다가 되돌린다(owner 2026-12-04, lib/tarot-glue/worryWords.ts).
+    const cm = latinMask(locale === "en" ? "" : s.worry_text);
+    const parse = (raw: string) => cm.unmaskDeep(pkg(locale).validate.parseC(maskRaw(raw, cm), { decision, strength: lean?.strength ?? null, frame: cm.maskDeep(frame), lean: cm.maskDeep(lean), violence: s.violence || classificationLost }));
     let best: ReturnType<typeof parse> | null = null;
     // v3.7 과제 1 2안: 41자 이상 고민이면 C 지시문 끝에 덧붙임을 붙여 1·2쪽 '글에서 짚는 한 줄'(free_lines)도 함께 받는다(한국어만).
     const longWorry = locale !== "en" && isLongWorry(s.worry_text, situationLines.free_line.min_chars);
@@ -1106,18 +1109,22 @@ async function generateReportInner(sessionId: string) {
       baseChallenge = locale === "en" ? null : challengeFor({ frame, picks, safety, worryText: s.worry_text, freeLines: freeLinesOf(s) });
       const e2Block = buildE2UserBlock({ ...args, challenge: baseChallenge });
 
+      // 고민 글에 있던 영어 낱말은 검사 때만 가린다(worryWords.ts) — 고객이 쓴 'SNS'를 옮겨 쓴 글이 떨어지지 않게
+      const lm = latinMask(locale === "en" ? "" : s.worry_text);
       const runD = async () => {
         let best: ReturnType<typeof parseStoryApply> | null = null;
-        // owner 2026-12-04 "탈락 안 하게": 최대 3번, 다시 쓸 때는 앞 답이 걸린 규칙을 알려 준다(retryNote)
-        let note = "";
+        // owner 2026-12-04 "탈락 안 하게": 최대 3번, 다시 쓸 때는 앞 답이 걸린 규칙을 알려 준다(retryNote).
+        // 고민 글 자체에 금지어(헤어지 등)가 있으면 첫 답부터 다른 말로 쓰게 미리 알려 준다(worryWordNote).
+        const wordNote = locale === "en" ? "" : worryWordNote(s.worry_text);
+        let note = wordNote;
         for (let i = 0; i < RETRY_TRIES && dBlock; i++) {
           try {
             const dRaw = await generateText(P.D, dBlock + note, { timeoutMs: 50000, maxOutputTokens: 6000, label: i ? "D-retry" : "D" });
-            const r = pkg(locale).assemble.parseStoryApply(dRaw, { violence });
+            const r = lm.unmaskDeep(pkg(locale).assemble.parseStoryApply(maskRaw(dRaw, lm), { violence }));
             if (!best || (r.story && r.apply) || (r.story || r.apply) && !(best.story || best.apply)) best = r;
             if (r.story && r.apply) break;
-            const why = locale === "en" ? [] : storyApplyReasons(dRaw, { violence });
-            if (locale !== "en") note = retryNote(why);
+            const why = locale === "en" ? [] : storyApplyReasons(maskRaw(dRaw, lm), { violence });
+            if (locale !== "en") note = wordNote + retryNote(why);
             // 탈락 이유를 규칙 이름으로(owner 2026-12-04) — 글 내용은 남기지 않음
             console.warn("D 검증 탈락 — 다시 시도:", why.join(" / "));
           } catch (e) {
@@ -1131,9 +1138,10 @@ async function generateReportInner(sessionId: string) {
         let note = "";
         for (let i = 0; i < RETRY_TRIES && block; i++) {
           try {
-            const r = pkg(locale).validate.parseE(await generateText(system, block + note, { timeoutMs: 50000, maxOutputTokens: 6000, label: i ? `${part}-retry` : part }), { lean, frame, violence, part, worryText: s.worry_text ?? "", challenge: part === "E2" && Boolean(baseChallenge) });
+            const eRaw = await generateText(system, block + note, { timeoutMs: 50000, maxOutputTokens: 6000, label: i ? `${part}-retry` : part });
+            const r = pkg(locale).validate.parseE(maskRaw(eRaw, lm), { lean: lm.maskDeep(lean), frame: lm.maskDeep(frame), violence, part, worryText: lm.mask(s.worry_text ?? ""), challenge: part === "E2" && Boolean(baseChallenge) });
             if (r.warnings.length) console.info(`${part} 경고:`, r.warnings.length, "건");
-            if (r.E) return r.E;
+            if (r.E) return lm.unmaskDeep(r.E);
             if (locale !== "en") note = retryNote(r.errors);
             console.warn(`${part} 검증 탈락 칸:`, r.errors.length, "건 —", r.errors.map(scrubReason).join(" / "));
           } catch (e) {
