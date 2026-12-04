@@ -33,6 +33,7 @@ import { FOLLOWUP_DB, shouldAskFollowup, checkAnswers, type FollowupAnswer } fro
 import { MULTI_DB, multiFor, checkChoice } from "@/lib/tarot-glue/multiWorry";
 import { composeFocus, applyFocus, multiQuestion } from "@/lib/tarot/multiWorry.js";
 import { buildChatSummary } from "@/lib/tarot-glue/chatSummary";
+import { scrubReason, storyApplyReasons } from "@/lib/tarot-glue/failReasons";
 import { isNewYear, NEWYEAR_PROMPT_ADDENDUM, themeDeep } from "@/lib/theme/newYear";
 import { mergeE } from "@/lib/tarot/validateV4.js";
 import { REPORT_ORDER_NAME, REPORT_ORDER_NAME_EN, currencyForLocale, currentReportPrice, reportPriceFor, toMajor, toMinor, tossKeyKind, tossKeysFor, usdCheckoutEnabled, variantKeyFor, consentVersionFrom } from "@/lib/billing/pricing";
@@ -586,7 +587,7 @@ async function prepareResultInner(sessionId: string) {
         if (longWorry && !freeLines) freeLines = pickFreeLines(raw);
         // 걸린 칸만 비고 나머지는 쓴다(README_v4). 한 줄(links)까지 통과했으면 재시도하지 않음.
         if (!best || (r.links && !best.links)) best = r;
-        if (r.errors.length) console.warn("C 검증 탈락 칸:", r.errors.length, "건");
+        if (r.errors.length) console.warn("C 검증 탈락 칸:", r.errors.length, "건 —", r.errors.map(scrubReason).join(" / "));
         if (r.links) break;
       } catch (e) {
         console.warn("C 호출 실패:", e instanceof Error ? e.message : "unknown");
@@ -1107,10 +1108,12 @@ async function generateReportInner(sessionId: string) {
         let best: ReturnType<typeof parseStoryApply> | null = null;
         for (let i = 0; i < 2 && dBlock; i++) {
           try {
-            const r = pkg(locale).assemble.parseStoryApply(await generateText(P.D, dBlock, { timeoutMs: 50000, maxOutputTokens: 6000, label: "D" }), { violence });
+            const dRaw = await generateText(P.D, dBlock, { timeoutMs: 50000, maxOutputTokens: 6000, label: "D" });
+            const r = pkg(locale).assemble.parseStoryApply(dRaw, { violence });
             if (!best || (r.story && r.apply)) best = r;
             if (r.story && r.apply) break;
-            console.warn("D 검증 탈락 — 다시 시도");
+            // 탈락 이유를 규칙 이름으로(owner 2026-12-04) — 글 내용은 남기지 않음
+            console.warn("D 검증 탈락 — 다시 시도:", locale === "en" ? "" : storyApplyReasons(dRaw, { violence }).join(" / "));
           } catch (e) {
             console.warn("D 호출 실패:", e instanceof Error ? e.message : "unknown");
           }
@@ -1124,7 +1127,7 @@ async function generateReportInner(sessionId: string) {
             const r = pkg(locale).validate.parseE(await generateText(system, block, { timeoutMs: 50000, maxOutputTokens: 6000, label: part }), { lean, frame, violence, part, worryText: s.worry_text ?? "", challenge: part === "E2" && Boolean(baseChallenge) });
             if (r.warnings.length) console.info(`${part} 경고:`, r.warnings.length, "건");
             if (r.E) return r.E;
-            console.warn(`${part} 검증 탈락 칸:`, r.errors.length, "건");
+            console.warn(`${part} 검증 탈락 칸:`, r.errors.length, "건 —", r.errors.map(scrubReason).join(" / "));
           } catch (e) {
             console.warn(`${part} 호출 실패:`, e instanceof Error ? e.message : "unknown");
           }
